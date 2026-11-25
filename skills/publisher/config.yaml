@@ -1,0 +1,71 @@
+# publisher (PDF compile) — defaults
+# Override via CLI flags where it makes sense; everything here is the fallback.
+
+# --- Page + typography ----------------------------------------------------
+paper: a4paper
+body_size_pt: 11
+line_stretch: 1.15      # multiplied with the document baseline; ~1.45 effective leading
+margin_side_mm: 28
+margin_top_mm: 30
+margin_bottom_mm: 30
+
+# --- Fonts ----------------------------------------------------------------
+# The build script composes a fontspec \setmainfont / \setmonofont call from
+# this block. If `path` is given, the font is loaded by file (most reliable
+# under tectonic / xelatex). If `path` is omitted, fontconfig family lookup
+# is used (works for fonts with simple names like "Linux Libertine Mono O").
+#
+# Default: Linux Libertine. Calming classical serif with full unicode coverage
+# in every face (Regular / Bold / Italic / BoldItalic). Critical for the
+# German-context content in this book — em-dashes, smart quotes, umlauts.
+# (EB Garamond ships an incomplete Bold weight on Debian/Ubuntu, missing
+# U+2014, U+201C, U+201D, ä/ö/ü etc. — do not use it for body text.)
+fonts:
+  main:
+    family: "LinuxLibertine"
+    path: "/usr/share/fonts/opentype/linux-libertine/"
+    extension: ".otf"
+    upright: "LinLibertine_R"
+    bold: "LinLibertine_RB"
+    italic: "LinLibertine_RI"
+    bolditalic: "LinLibertine_RBI"
+  mono:
+    family: "Linux Libertine Mono O"
+
+# --- Image placement -----------------------------------------------------
+# Width as a fraction of \textwidth. Centred under the chapter title.
+# In two-column mode, the image is placed in a figure* spanning both
+# columns and uses the same fraction of \textwidth.
+image_width_frac: 0.7
+# Skip chapters that have no image at all (rather than failing).
+allow_chapters_without_image: true
+
+# --- Two-column body (opt-in via --two-column) ---------------------------
+# Gutter between the two text columns. Cover + TOC remain single-column.
+column_sep_mm: 6
+
+# --- Palette (must match the illustration palette) --------------
+# Hex codes are translated into LaTeX \definecolor calls in the template.
+colors:
+  paper_cream:    "FBF6E9"   # callout backgrounds, drop-cap blocks
+  charcoal_brown: "3A2E27"   # body text + linework
+  sage_green:     "7A9A7E"   # chapter numbers, footnote rule, calm accent
+  sky_blue:       "7E9DB1"   # info callouts
+  warm_coral:     "D98A6E"   # emphasis, soft highlight
+  sunflower:      "E6B85C"   # chapter title accent
+  brick_red:      "B05A4A"   # warning callouts (used sparingly)
+  lavender_mist:  "B5A8C9"   # asides
+  earth_tan:      "C9A77D"   # rule lines, frames
+
+# --- Engine --------------------------------------------------------------
+# Path to the tectonic binary. "tectonic" resolves on PATH; otherwise an
+# absolute or project-relative path is fine. The build script resolves
+# project-relative against the project root (PROJECT_ROOT or skill grandparent).
+pdf_engine: "tectonic"
+# Pandoc executable.
+pandoc: "pandoc"
+
+# --- Book metadata defaults (overridden by --title / --author / --lang) --
+default_title: "Untitled book"
+default_author: ""
+default_lang: "en"

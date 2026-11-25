@@ -1,0 +1,303 @@
+% Practice set TEMPLATE: teaching page + Level 1, 2, 3 (4 A4 pages, two language columns). Rules: ../references/practice-sheet.md
+% Worked example: "multiples" (planes and engines). Pictures are optional: \pic draws a labelled frame when the image file is missing, so this file compiles on its own.
+\newcommand{\SheetHeadEN}{Grade 6 · Chapter 02 · Factors and multiples}
+\newcommand{\SheetHeadDE}{Klasse 6 · Kapitel 02 · Teiler und Vielfache}
+% Shared preamble for the offline exercise sheets of the maths course (English first, German beneath each question).
+% Compile a sheet with:  tectonic NN-slug.tex   (xelatex engine; fonts: Open Sans)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=22mm,bottom=20mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Open Sans}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{2E6F4E}
+\definecolor{soft}{HTML}{6B645A}
+\definecolor{dot}{HTML}{E3A72F}
+\definecolor{paper}{HTML}{FFF8E8}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.5}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\lhead{\small\color{soft}\SheetHeadEN}
+\rhead{\small\color{soft}\SheetHeadDE}
+\cfoot{\small\color{soft}\thepage}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}[\vspace{-2pt}{\color{accent}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+% \Q{label}{English}{Deutsch}: one question, German in grey beneath
+\newcommand{\Q}[3]{\par\vspace{6pt}\noindent\begin{minipage}{\textwidth}\raggedright\textbf{\color{accent}#1}\quad #2\par\vspace{1pt}{\small\color{soft}#3}\end{minipage}\par\vspace{2pt}}
+\newcommand{\ans}[1]{\rule[-2pt]{#1}{0.4pt}}
+\newcommand{\gap}{\vspace{5pt}}
+% a row of n gold dots
+\newcommand{\dotsrow}[1]{\tikz[baseline=-0.6ex]{\foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.5pt] (\i*0.85,0) circle (0.3);}}}
+\newcommand{\rulebox}[2]{\begin{tcolorbox}[colback=paper,colframe=accent!70,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt]\textbf{\color{accent}#1}\par\small #2\end{tcolorbox}}
+\usepackage{paracol}
+\setlength{\columnsep}{10mm}
+\setlength{\columnseprule}{0.4pt}
+\colseprulecolor{accent!30}
+\tcbset{every box/.style={before skip=0pt,after skip=0pt}}
+% ---- pieces -------------------------------------------------------------
+\newcommand{\DS}{0.78}   % dot spacing (cm)
+\newcommand{\RS}{0.29}   % dot radius (cm)
+\newcommand{\dotrow}[1]{\tikz[baseline=-0.6ex]{\foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.5pt] (\i*\DS,0) circle (\RS);}}}
+\newcommand{\ringdots}[2]{\tikz[baseline=-0.6ex]{%
+ \foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.5pt] (\i*\DS,0) circle (\RS);}
+ \pgfmathtruncatemacro{\g}{#1/#2}
+ \foreach \k in {1,...,\g}{\draw[accent,line width=1.1pt,rounded corners=8pt] ({(\k-1)*#2*\DS+\DS-0.42},-0.42) rectangle ({\k*#2*\DS+0.42},0.42);}}}
+\newcommand{\banner}[1]{\begin{tcolorbox}[colback=accent,colframe=accent,arc=3pt,boxrule=0pt,left=8pt,top=4pt,bottom=4pt]{\large\bfseries\color{white}#1}\end{tcolorbox}\par\vspace{6pt}}
+\newcommand{\badge}[1]{\tikz[baseline=(n.base)]\node[circle,fill=accent,text=white,inner sep=0pt,minimum size=6mm,font=\bfseries](n){#1};}
+\newcommand{\bx}{\tikz[baseline=-1.2mm]\draw[accent!70,line width=0.7pt,rounded corners=2pt,fill=white] (0,-2.4mm) rectangle (13mm,5mm);}
+\newcommand{\pill}[1]{\tikz[baseline=(p.base)]\node[draw=accent!70,rounded corners=6pt,inner xsep=7pt,inner ysep=3pt,line width=0.6pt](p){#1};}
+\newcommand{\lbl}[1]{{\small\bfseries\color{accent}\MakeUppercase{#1}}\par\vspace{3pt}}
+\newcommand{\infobox}[2][paper]{\begin{tcolorbox}[colback=#1,colframe=accent!45,boxrule=0.6pt,arc=3pt,left=7pt,right=7pt,top=6pt,bottom=6pt]\raggedright #2\end{tcolorbox}}
+\newcommand{\rulebig}[1]{\begin{tcolorbox}[colback=accent!12,colframe=accent,boxrule=1.2pt,arc=3pt,left=7pt,right=7pt,top=7pt,bottom=7pt]\raggedright\large #1\end{tcolorbox}}
+\newcommand{\card}[3][white]{\begin{tcolorbox}[colback=#1,colframe=accent!35,boxrule=0.6pt,arc=3pt,left=6pt,right=4pt,top=7pt,bottom=8pt]\raggedright\hangindent=8mm\hangafter=1\makebox[8mm][l]{\badge{#2}}#3\end{tcolorbox}}
+\newcommand{\step}[2]{\par\vspace{1pt}{\small\color{soft}#1}\enspace #2}
+% colour code: tested number = bold green; remainder 0 = green chip; other remainder = gold chip
+\newcommand{\tn}[1]{\textbf{\color{accent}#1}}
+\newcommand{\rz}[1]{\tikz[baseline=(c.base)]\node[fill=accent,text=white,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+\newcommand{\rn}[1]{\tikz[baseline=(c.base)]\node[fill=dot,text=black,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+% picture steps: plates of cookies + a dashed remainder tray
+\newcommand{\cookie}[1]{\draw[fill=dot,draw=black!70,line width=0.5pt] #1 circle (0.21);}
+\newcommand{\plate}[3]{\draw[fill=black!6,draw=black!35,line width=0.6pt] #1 ellipse (#2 and #3);}
+\newcommand{\tray}{\draw[accent!70,dashed,line width=0.8pt,rounded corners=6pt] (5.35,-0.5) rectangle (7.45,0.5);}
+% \seeA{groups caption}{remainder word}: 6 cookies, 2 on each plate, nothing left
+\newcommand{\seeA}[2]{\begin{tikzpicture}[baseline=0]
+\foreach \x in {0.8,2.45,4.1}{\plate{(\x,0)}{0.72}{0.36}\cookie{(\x-0.27,0)}\cookie{(\x+0.27,0)}}
+\tray
+\node[font=\small] at (2.45,-0.85) {#1};
+\node[font=\small] at (6.4,-0.85) {#2 \rz{0}};
+\end{tikzpicture}}
+% \seeB: 7 cookies, 2 on each plate, 1 left over in the tray
+\newcommand{\seeB}[2]{\begin{tikzpicture}[baseline=0]
+\foreach \x in {0.8,2.45,4.1}{\plate{(\x,0)}{0.72}{0.36}\cookie{(\x-0.27,0)}\cookie{(\x+0.27,0)}}
+\tray\cookie{(6.4,0)}
+\node[font=\small] at (2.45,-0.85) {#1};
+\node[font=\small] at (6.4,-0.85) {#2 \rn{1}};
+\end{tikzpicture}}
+\newcommand{\DE}{\switchcolumn}
+\newcommand{\EN}{\switchcolumn*}
+\setlength{\parskip}{0pt}
+% small grouped dots for the "find the factors" rows
+\newcommand{\sringdots}[2]{\tikz[baseline=-0.6ex]{%
+ \foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.35pt] (\i*0.29,0) circle (0.1);}
+ \pgfmathtruncatemacro{\g}{#1/#2}
+ \foreach \k in {1,...,\g}{\draw[accent,line width=0.8pt,rounded corners=3pt] ({(\k-1)*#2*0.29+0.29-0.15},-0.17) rectangle ({\k*#2*0.29+0.15},0.17);}}}
+% a number with a green circle drawn around it (factor) / a plain grey number (not a factor)
+\newcommand{\cnum}[1]{\tikz[baseline=(n.base)]\node[circle,draw=accent,line width=1.3pt,inner sep=1pt,minimum size=9mm,font=\LARGE\bfseries\color{accent}](n){#1};}
+\newcommand{\xnum}[1]{\tikz[baseline=(n.base)]\node[circle,inner sep=1pt,minimum size=9mm,font=\LARGE\color{soft}](n){#1};}
+\newcommand{\pnum}[1]{\tikz[baseline=(n.base)]\node[circle,inner sep=1pt,minimum size=8mm,font=\Large](n){#1};}
+\newcommand{\frow}[4]{\par\vspace{3pt}\makebox[37mm][l]{\sringdots{12}{#1}}{\small 12 : #1 = #2 \ #3 #4}}
+\usetikzlibrary{decorations.pathreplacing,arrows.meta}
+% the answer (number of full plates) = plate-coloured chip; remainder = green (0) / gold (other)
+\newcommand{\qn}[1]{\tikz[baseline=(c.base)]\node[fill=black!8,draw=black!45,text=black,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+\newcommand{\bcookie}[1]{\draw[fill=dot,draw=black!70,line width=0.6pt] #1 circle (0.3);}
+% \divpic{n}{left}: n cookies in a row, then 2 plates of 6 and a dashed box with `left` cookies
+\newcommand{\divpic}[2]{\begin{tikzpicture}[scale=0.86]
+\foreach \i in {1,...,#1}{\bcookie{({0.15+\i*1.2},0)}\node[font=\small\color{soft}] at ({0.15+\i*1.2},-0.6) {\i};}
+\draw[-{Stealth[length=3mm]},soft,line width=1pt] (8.3,-1.0) -- (8.3,-1.9);
+\node[font=\large\bfseries,anchor=west] at (8.6,-1.45) {#1 : 6};
+\foreach \px/\k in {3.2/1,8.6/2}{
+ \plate{(\px,-3.3)}{2.0}{0.95}
+ \foreach \dx in {-0.75,0,0.75}{\foreach \dy in {-0.33,0.33}{\bcookie{(\px+\dx,-3.3+\dy)}}}
+ \node[circle,draw=black!45,fill=white,inner sep=1pt,minimum size=6mm,font=\small\bfseries] at (\px-2.25,-2.5) {\k};}
+\draw[accent!70,dashed,line width=1pt,rounded corners=8pt] (12.3,-4.15) rectangle (16.4,-2.45);
+\ifnum#2>0 \bcookie{(14.35,-3.3)}\fi
+\draw[decorate,decoration={brace,mirror,amplitude=7pt},black!55,line width=1pt] (1.1,-4.5) -- (10.7,-4.5);
+\node at (5.9,-5.2) {\Large\qn{2}};
+\draw[decorate,decoration={brace,mirror,amplitude=7pt},black!55,line width=1pt] (12.3,-4.5) -- (16.4,-4.5);
+\node at (14.35,-5.2) {\Large\ifnum#2=0 \rz{0}\else\rn{#2}\fi};
+\end{tikzpicture}}
+\usepackage{graphicx}
+% \pic{width}{height}{file}: the image if it exists, else a dashed placeholder frame of the same size
+\newcommand{\pic}[3]{\IfFileExists{#3}{\includegraphics[width=#1]{#3}}{\tikz\draw[black!35,dashed,rounded corners=4pt] (0,0) rectangle (#1,#2) node[midway,font=\small\color{soft}]{\detokenize{#3}};}}
+% \scene{image}{remainder chip}: picture 180mm wide; plate badges 1, 2; brace under plates -> answer 2; brace under tray -> remainder
+\newcommand{\scene}[2]{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=south west,inner sep=0] at (0,0) {\pic{180mm}{60mm}{#1}};
+\foreach \px/\k in {26.4/1,76.3/2}{\node[circle,draw=black!45,fill=white,line width=0.8pt,minimum size=8mm,font=\large\bfseries] at (\px-19,56) {\k};}
+\draw[decorate,decoration={brace,mirror,amplitude=8pt},black!55,line width=1.2pt] (5,6) -- (98,6);
+\node at (51.5,-3.5) {\LARGE\qn{2}};
+\draw[decorate,decoration={brace,mirror,amplitude=8pt},black!55,line width=1.2pt] (124,14) -- (168,14);
+\node at (146,4.5) {\LARGE #2};
+\end{tikzpicture}}
+
+% number line 0..12 (5.9 mm per step); hops of #1 land on green numbers
+\newcommand{\numline}[1]{\begin{tikzpicture}[x=5.9mm,y=1mm]
+\draw[black!45,line width=0.8pt] (0,0) -- (12.4,0);
+\foreach \i in {0,...,12}{\draw[black!45] (\i,-1.2) -- (\i,1.2); \node[font=\footnotesize\color{soft}] at (\i,-4) {\i};}
+\pgfmathtruncatemacro{\nlb}{2*#1}\foreach \i in {#1,\nlb,...,12}{\node[circle,fill=accent,text=white,inner sep=0pt,minimum size=4.4mm,font=\footnotesize\bfseries] at (\i,-4) {\i};
+ \draw[-{Stealth[length=2mm]},dot!90!black,line width=0.9pt] ({\i-#1+0.1},1.5) to[bend left=50] (\i-0.1,1.5);}
+\end{tikzpicture}}
+\newcommand{\gchip}[1]{\tikz[baseline=(c.base)]\node[fill=accent,text=white,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+\newcommand{\plane}[1][13mm]{\raisebox{-0.35\height}{\pic{#1}{#1}{art/plane.png}}}
+\newcommand{\level}[2]{\banner{#1 \quad #2}}
+\newcommand{\see}[1]{\par\vspace{1pt}{\small\color{soft}$\rightarrow$ #1}}
+% teaching picture: 4 planes (art/scene-planes.jpg, 180 mm wide); running engine counts under the planes
+\newcommand{\planescene}{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=south west,inner sep=0] at (0,0) {\pic{180mm}{52mm}{art/scene-planes.jpg}};
+\foreach \px/\n/\k in {23.2/2/1,68.0/4/2,112.1/6/3,156.8/8/4}{
+ \node at (\px,-5) {\LARGE\gchip{\n}};
+ \node[font=\small\color{soft}] at (\px,-12) {2 · \k};}
+\end{tikzpicture}}
+\begin{document}
+\newgeometry{left=15mm,right=15mm,top=20mm,bottom=14mm}\setlength{\headwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parskip}{0pt}
+% ===== PAGE 1: TEACH =====
+\begin{paracol}{2}
+\raggedright
+{\LARGE\bfseries\color{accent} What is a multiple?}\par\vspace{5pt}{\large 1 plane has \textbf{2 engines}. Count the engines plane by plane.}
+\DE\raggedright
+{\LARGE\bfseries\color{accent} Was ist ein Vielfaches?}\par\vspace{5pt}{\large 1 Flugzeug hat \textbf{2 Triebwerke}. Zähle die Triebwerke Flugzeug für Flugzeug.}
+\end{paracol}
+
+\vspace{6pt}\noindent\planescene\par\vspace{6pt}
+\begin{paracol}{2}
+\raggedright
+\infobox{\lbl{Definition}A \textbf{multiple} of 2 is 2 times a whole number.\\ \textbf{2, 4, 6, 8} are multiples of 2.}
+\DE\raggedright
+\infobox{\lbl{Definition}Ein \textbf{Vielfaches} von 2 ist 2 mal eine ganze Zahl.\\ \textbf{2, 4, 6, 8} sind Vielfache von 2.}
+
+\EN
+\vspace{5pt}\rulebig{\textbf{\color{accent}The rule is:} counting in steps of a number gives its multiples.}
+\DE
+\vspace{5pt}\rulebig{\textbf{\color{accent}Die Regel:} Zählen in Schritten einer Zahl ergibt ihre Vielfachen.}
+
+\EN
+\vspace{6pt}\banner{How to do it}
+\card{A}{Count on in steps of 3.\par\vspace{3pt}\numline{3}\par\vspace{1pt}3, 6, 9, 12 are multiples of 3.}
+\DE
+\vspace{6pt}\banner{So geht es}
+\card{A}{Zähle in Dreierschritten.\par\vspace{3pt}\numline{3}\par\vspace{1pt}3, 6, 9, 12 sind Vielfache von 3.}
+
+\EN
+\vspace{5pt}\card{B}{Is 10 a multiple of 3?\par\vspace{3pt}Count on: 3, 6, 9, 12. \ 10 is not on the list.\par\vspace{3pt}10 : 3 = \qn{3} \ remainder \rn{1} \par{\bfseries\color{soft}No, 10 is not a multiple of 3.}\par\vspace{3pt}12 : 3 = \qn{4} \ remainder \rz{0} \par{\bfseries\color{accent}Yes, 12 is a multiple of 3.}}
+\DE
+\vspace{5pt}\card{B}{Ist 10 ein Vielfaches von 3?\par\vspace{3pt}Zähle: 3, 6, 9, 12. \ 10 kommt nicht vor.\par\vspace{3pt}10 : 3 = \qn{3} \ Rest \rn{1} \par{\bfseries\color{soft}Nein, 10 ist kein Vielfaches von 3.}\par\vspace{3pt}12 : 3 = \qn{4} \ Rest \rz{0} \par{\bfseries\color{accent}Ja, 12 ist ein Vielfaches von 3.}}
+
+\EN
+\vspace{5pt}\card{C}{Which numbers are multiples of 4? Draw a circle around them.\par\vspace{3pt}Count on: 4, 8, 12, 16, 20.\par\vspace{3pt}
+\hspace*{3mm}\cnum{8}\ \xnum{10}\ \cnum{16}\ \xnum{18}}
+\DE
+\vspace{5pt}\card{C}{Welche Zahlen sind Vielfache von 4? Zeichne einen Kreis um sie.\par\vspace{3pt}Zähle: 4, 8, 12, 16, 20.\par\vspace{3pt}
+\hspace*{3mm}\cnum{8}\ \xnum{10}\ \cnum{16}\ \xnum{18}}
+\end{paracol}
+
+\newpage
+% ===== PAGE 2: LEVEL 1 =====
+
+\begin{paracol}{2}
+\raggedright
+\level{Level 1}{\color{white}$\star$}
+{\color{soft}You need a pencil. Take your time.}\par\vspace{12pt}
+\DE\raggedright
+\level{Stufe 1}{\color{white}$\star$}
+{\color{soft}Du brauchst einen Bleistift. Lass dir Zeit.}\par\vspace{12pt}
+
+\EN
+\card{1}{Count on in steps of 2.\see{like A}\par\vspace{14pt}\ringdots{10}{2}\par\vspace{14pt}2, \ 4, \ \bx, \ \bx, \ \bx}
+\DE
+\card{1}{Zähle in Zweierschritten.\see{wie A}\par\vspace{14pt}\ringdots{10}{2}\par\vspace{14pt}2, \ 4, \ \bx, \ \bx, \ \bx}
+
+\EN
+\vspace{30pt}
+\card{2}{How many engines do 5 planes have?\see{like the planes}\par\vspace{12pt}\plane\plane\plane\plane\plane\par\vspace{12pt}2 · 5 = \bx}
+\DE
+\vspace{30pt}
+\card{2}{Wie viele Triebwerke haben 5 Flugzeuge?\see{wie die Flugzeuge}\par\vspace{12pt}\plane\plane\plane\plane\plane\par\vspace{12pt}2 · 5 = \bx}
+
+\EN
+\vspace{30pt}
+\card{3}{Count on in steps of 5.\see{like A}\par\vspace{14pt}5, \ 10, \ \bx, \ \bx, \ \bx}
+\DE
+\vspace{30pt}
+\card{3}{Zähle in Fünferschritten.\see{wie A}\par\vspace{14pt}5, \ 10, \ \bx, \ \bx, \ \bx}
+
+\EN
+\vspace{30pt}
+\card{4}{Is 8 a multiple of 2?\see{like B}\par\vspace{14pt}Count on: 2, 4, \bx, \bx\par\vspace{11pt}\pill{yes} \ \pill{no}}
+\DE
+\vspace{30pt}
+\card{4}{Ist 8 ein Vielfaches von 2?\see{wie B}\par\vspace{14pt}Zähle: 2, 4, \bx, \bx\par\vspace{11pt}\pill{ja} \ \pill{nein}}
+\end{paracol}
+
+\newpage
+% ===== PAGE 3: LEVEL 2 =====
+\begin{paracol}{2}
+\raggedright
+\level{Level 2}{\color{white}$\star$$\star$}
+{\color{soft}You need a pencil. Take your time.}\par\vspace{12pt}
+\DE\raggedright
+\level{Stufe 2}{\color{white}$\star$$\star$}
+{\color{soft}Du brauchst einen Bleistift. Lass dir Zeit.}\par\vspace{12pt}
+
+\EN
+\card{1}{Write the first 5 multiples of 3.\see{like A}\par\vspace{14pt}\bx, \bx, \bx, \bx, \bx}
+\DE
+\card{1}{Schreibe die ersten 5 Vielfachen von 3.\see{wie A}\par\vspace{14pt}\bx, \bx, \bx, \bx, \bx}
+
+\EN
+\vspace{44pt}
+\card{2}{Is 14 a multiple of 4?\see{like B}\par\vspace{14pt}Count on: 4, 8, 12, \bx\par\vspace{11pt}\pill{yes} \ \pill{no}}
+\DE
+\vspace{44pt}
+\card{2}{Ist 14 ein Vielfaches von 4?\see{wie B}\par\vspace{14pt}Zähle: 4, 8, 12, \bx\par\vspace{11pt}\pill{ja} \ \pill{nein}}
+
+\EN
+\vspace{44pt}
+\card{3}{Which numbers are multiples of 5? Draw a circle around them.\see{like C}\par\vspace{11pt}\hspace*{3mm}\pnum{10}\ \pnum{12}\ \pnum{15}\ \pnum{22}\ \pnum{25}}
+\DE
+\vspace{44pt}
+\card{3}{Welche Zahlen sind Vielfache von 5? Zeichne einen Kreis um sie.\see{wie C}\par\vspace{11pt}\hspace*{3mm}\pnum{10}\ \pnum{12}\ \pnum{15}\ \pnum{22}\ \pnum{25}}
+
+\EN
+\vspace{44pt}
+\card{4}{A Boeing 737-800: row 2 and every row after it has 6 seats. How many seats are in 3 rows?\par\vspace{14pt}6 · 3 = \bx}
+\DE
+\vspace{44pt}
+\card{4}{Eine Boeing 737-800: Reihe 2 und jede Reihe danach hat 6 Sitze. Wie viele Sitze haben 3 Reihen?\par\vspace{14pt}6 · 3 = \bx}
+\end{paracol}
+
+\newpage
+% ===== PAGE 4: LEVEL 3 =====
+\begin{paracol}{2}
+\raggedright
+\level{Level 3}{\color{white}$\star$$\star$$\star$}
+{\color{soft}You need a pencil. Take your time.}\par\vspace{12pt}
+\DE\raggedright
+\level{Stufe 3}{\color{white}$\star$$\star$$\star$}
+{\color{soft}Du brauchst einen Bleistift. Lass dir Zeit.}\par\vspace{12pt}
+
+\EN
+\card{1}{Is 27 a multiple of 3?\see{like B}\par\vspace{14pt}27 : 3 = \bx \ remainder \bx\par\vspace{11pt}\pill{yes} \ \pill{no}}
+\DE
+\card{1}{Ist 27 ein Vielfaches von 3?\see{wie B}\par\vspace{14pt}27 : 3 = \bx \ Rest \bx\par\vspace{11pt}\pill{ja} \ \pill{nein}}
+
+\EN
+\vspace{44pt}
+\card{2}{Which numbers are multiples of 6? Draw a circle around them.\see{like C}\par\vspace{11pt}\hspace*{3mm}\pnum{12}\ \pnum{16}\ \pnum{18}\ \pnum{24}\ \pnum{26}\ \pnum{30}}
+\DE
+\vspace{44pt}
+\card{2}{Welche Zahlen sind Vielfache von 6? Zeichne einen Kreis um sie.\see{wie C}\par\vspace{11pt}\hspace*{3mm}\pnum{12}\ \pnum{16}\ \pnum{18}\ \pnum{24}\ \pnum{26}\ \pnum{30}}
+
+\EN
+\vspace{44pt}
+\card{3}{How many engines do 7 planes have?\see{like the planes}\par\vspace{14pt}2 · 7 = \bx}
+\DE
+\vspace{44pt}
+\card{3}{Wie viele Triebwerke haben 7 Flugzeuge?\see{wie die Flugzeuge}\par\vspace{14pt}2 · 7 = \bx}
+
+\EN
+\vspace{44pt}
+\card{4}{Write the multiples of 4 up to 40.\see{like A}\par\vspace{14pt}4, \bx, \bx, \bx, \bx, \bx\par\vspace{5pt}\hspace*{4mm}\bx, \bx, \bx, \bx}
+\DE
+\vspace{44pt}
+\card{4}{Schreibe die Vielfachen von 4 bis 40.\see{wie A}\par\vspace{14pt}4, \bx, \bx, \bx, \bx, \bx\par\vspace{5pt}\hspace*{4mm}\bx, \bx, \bx, \bx}
+\end{paracol}
+\end{document}

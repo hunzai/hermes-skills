@@ -1,0 +1,24 @@
+% sheet.latex — one clean A4 page: a title, a name/date line, numbered items with ruled answer lines.
+% Filled by scripts/sheet.py (title, header lines, items). XeLaTeX via tectonic.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=18mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{enumitem}
+\usepackage{xcolor}
+\definecolor{rule}{gray}{0.72}
+\definecolor{muted}{gray}{0.40}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcount\sheetlines
+\newcommand{\answerlines}[1]{\par\sheetlines=#1\relax
+  \loop\ifnum\sheetlines>0 \nointerlineskip\vspace{8.5mm}{\color{rule}\noindent\rule{\linewidth}{0.4pt}}\par\advance\sheetlines by -1\repeat}
+\begin{document}
+{\LARGE\bfseries @TITLE@\par}
+\vspace{2mm}
+{\color{muted}@HEADER@\par}
+\vspace{5mm}
+\begin{enumerate}[leftmargin=8mm,itemsep=4mm,label=\textbf{\arabic*.}]
+@ITEMS@
+\end{enumerate}
+\end{document}

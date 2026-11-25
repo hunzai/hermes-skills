@@ -1,0 +1,39 @@
+# learning-material — migration parity
+
+Sources: project skill `learning/learning-material` (SKILL.md, `references/practice-sheet.md`,
+`references/print-pack.md`, `references/practice-sheet/template.tex`), the research-gate and QA parts of
+plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipeline`.
+
+| Gate | Source rule | Where it lives now | Enforced by |
+|---|---|---|---|
+| G1 | "Ask (one question at a time)" | Procedure 1 | instruction |
+| G2 | "The user has to accept the report before the book is planned" | Procedure 2 | instruction |
+| G3 | "Show [syllabus] and wait for a yes" | Procedure 3 | instruction |
+| G4 | "Set up tracking (new course only, before the first pack)" | Procedure 4, `references/tracking.md` | instruction |
+| G5 | "Never mark something approved yourself" | Gates, `references/tracking.md` | instruction |
+| G6 | "Stop and show the prompts and the number of images"; spend gates; missing key → stop | Gates, `references/print-pack.md` step 3; illustrator G3 | instruction + illustrator `--dry-run` |
+| G7 | Privacy: no name, school or photo in anything sent out | Gates | instruction |
+| G8 | "Verify by looking: render the pages to PNG and read them" | Gates, print-pack step 5, publisher G2 | instruction |
+| G9 | `pdfinfo` exactly N pages, A4 | Gates, practice-sheet Workflow 5 | instruction + `pdfinfo` |
+| G10 | "Show the format first" (one sample sheet) | practice-sheet Workflow 3 | instruction |
+| G11 | "Only for the chapters the user names" | practice-sheet Workflow 1 | instruction |
+| G12 | "Move to the next chapter only when its check is passed" | Procedure 8 | instruction |
+| G13 | "Honest limits… never a replacement for a teacher, therapist or doctor" | Gates | instruction |
+| G14 | content-studio research + QA gates (claims with verbatim quotes, tiers, independent QA, no untagged facts) | `scripts/factcheck.py`, `references/fact-check.md` | script + independent subagent |
+
+## Changes made for a public repo
+
+- Everything identifying the original learner (age, diagnosis, family, city, file paths of a real course)
+  is removed. The calm-page rules stay as general rules; learner-specific rules now go in the course's
+  `COURSE.md`, never in the skill.
+- The template no longer needs the original course's images: `\pic` draws a labelled placeholder when an
+  image is missing, so `templates/practice-sheet.tex` compiles on its own (checked: 4 A4 pages).
+- The course tracker file is `COURSE.md` (was `CLAUDE.md`, a Claude Code auto-load file).
+- "Corrections update this skill" now uses Hermes `skill_manage`; general rules only.
+
+## Not carried over yet
+
+- content-studio's film stage, packaging and its `content` CLI state machine (needs motion-studio).
+- Extra outputs: motion-studio, play-world, stem, audiobook, animator, editor, elevenlabs. Procedure 6
+  tells the agent to use an installed skill or say it is missing, as the source did.
+- Telegram delivery: Hermes's own messaging gateway replaces the `/telegram:media` offer.

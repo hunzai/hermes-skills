@@ -1,0 +1,113 @@
+---
+name: learning-material
+description: >
+  Run a whole course for a child or student over many sessions: ask about the
+  learner, research what works, plan a chaptered book from easy to expert,
+  then build the next lesson's printable pack (A4 PDF with pictures and
+  exercises) or a practice set for a chapter (teaching page + 3 levels, two
+  languages), track every approval in PROGRESS.md, and learn from each lesson
+  and each correction. Composes web-research, illustrator and publisher. Use
+  when the user wants to teach or practise something with a learner, asks for
+  a course, syllabus, workbook, worksheet, exercises or practice sheet for a
+  chapter, "material for day N", "the next chapter", exam practice, or says
+  "continue the course" for anything under learning/.
+version: 1.0.0
+author: hunzai
+license: MIT
+platforms: [linux, macos]
+metadata:
+  hermes:
+    tags: [Education, Courses, Worksheets, Parenting, Tutoring]
+    related_skills: [web-research, illustrator, publisher]
+    requires_toolsets: [terminal]
+  house:
+    risk: spend
+    gates: [G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14]
+    migrated_from: [learning/learning-material, content-studio, media/illustration-pipeline]
+required_environment_variables: []
+---
+
+# Learning material: research → book → lesson packs → practice sets
+
+Decides the order, the gates and the tracking; every heavy step is another skill:
+`web-research` (research), `illustrator` (pictures, paid), `publisher` (PDFs). Never
+re-implement research, rendering or PDF building here.
+
+A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
+`PROGRESS.md` (next step, decisions, statuses), `syllabus.md`, `chNN-<slug>/`.
+
+## When to Use
+
+- A new course, syllabus, workbook or daily practice plan for a learner.
+- "Next pack", "material for day N", "next chapter", "continue the course".
+- "Exercises / practice sheet / worksheet for chapter N" → Procedure 7 and `references/practice-sheet.md`.
+
+## Procedure
+
+0. **Start or continue** — if `learning/<course>/PROGRESS.md` exists, read it and `COURSE.md`
+   and do the "Next step" written there. Never re-plan a running course.
+1. **Ask, one question per turn** (G1): who learns (age, strengths, difficulties) and who runs the
+   practice; the goal and what "it worked" looks like; which language each reader needs (adult
+   and learner often differ); minutes per day and usable formats; what exists already (school
+   syllabus in `learning/<course>/sources/`, what failed and why); the learner's interests and
+   familiar places — used only where they truly fit.
+2. **Research** (only for a new subject or special need; for a school syllabus, reading the
+   sources is the research) with `web-research`. The report ends in rules a parent can act on,
+   says what the evidence does not show, and when a professional is needed. Facts that will be
+   taught become claims with sources (`references/fact-check.md`) and pass an independent QA round.
+3. **Plan** `syllabus.md`: one-line rules for every chapter, a fixed lesson routine (same steps
+   and minutes daily), a chapter map easy → expert with a move-on check per chapter, and what
+   counts as failure. Then write one chapter at a time as `chNN-<slug>/chNN-<slug>.md`, day by
+   day, for the adult, with every factual sentence tagged `[cNN]` and `scripts/factcheck.py`
+   passing before you show it (G14). Write the next only when the previous one is in use.
+4. **Track** (new course, before the first pack): create `COURSE.md` and `PROGRESS.md` as in
+   `references/tracking.md`, and save a memory pointing future sessions at them.
+5. **Build the next pack** — `references/print-pack.md`: read the day and all feedback, write the
+   pages as publisher chapters in `chNN-<slug>/print/dayNN/`, write picture prompts, gate (G6),
+   render with `illustrator`, build with `publisher`, look at every page (G8), set status `built`.
+   Only the next one or two packs; later ones must learn from the lessons.
+6. **Audio, film, interactive** — only after the paper version of that lesson worked, and with the
+   script approved as text first. Use a matching installed skill (`hermes skills list`); if none is
+   installed, say so instead of working around it.
+7. **Practice set for a chapter** — follow `references/practice-sheet.md` and start from
+   `templates/practice-sheet.tex`; only for the chapters the user names.
+8. **After each lesson** — record the feedback in `PROGRESS.md` (`feedback in`) and decide in one
+   line: repeat, go on, or change the plan.
+
+## Gates
+
+- **G1 one question at a time** — no material on guesses; stop asking when an answer would not change what you make.
+- **G2 research accepted** — the user accepts the report before the book is planned.
+- **G3 syllabus approved** — show `syllabus.md` and wait for a yes before writing chapters.
+- **G4 tracker first** — `COURSE.md` + `PROGRESS.md` exist before the first pack.
+- **G5 never self-approve** — statuses go `planned → built → approved → used → feedback in`; only the user moves anything to `approved`.
+- **G6 spend gate** — before any image, video or voice: show every prompt or script and the count, wait for a yes. Missing key → stop and say so; build without pictures only if the user agrees.
+- **G7 privacy** — no name, school, photo or diagnosis of the learner in anything sent to an outside service (prompts, messages, voice). Describe, never identify.
+- **G8 look at every page** — render each PDF page to PNG and read it: fits the page, picture shows what the text asks, no wrong text inside pictures, right language on each page.
+- **G9 A4 and page count** — `pdfinfo` shows the planned page count and A4 (595.28 x 841.89 pts) on every page.
+- **G10 sample first** — for a new sheet format, build one sample, show it, and build the set only after a yes.
+- **G11 named chapters only** — "create the exercises" is not a request for every chapter; ask which.
+- **G12 move on only after the check** — the next chapter starts only when the current chapter's check is passed.
+- **G14 fact gate** — no chapter, learn page or answer key that states facts is shown or typeset until
+  `python3 ${HERMES_SKILL_DIR}/scripts/factcheck.py --research <course>/research --qa <latest round> <files>`
+  exits 0: every fact is a claim with a verbatim quote, checked SUPPORTED by an independent subagent.
+- **G13 honest limits** — say what the research does not support; the material never replaces a teacher, therapist or doctor.
+
+## Corrections update the skill
+
+The user keeps improving the pages. In the **same turn** as a correction: fix the material; write a
+general format rule into `references/practice-sheet.md` or `references/print-pack.md` (with a dated
+line in its corrections log) using `skill_manage`; put anything specific to this learner in the
+course's `COURSE.md` instead (never in the skill, which is public). Say in one line what changed.
+
+## Pitfalls
+
+- Image models miscount: render scenes with empty containers and place exact counts with code.
+- Packs built far ahead ignore what the lessons teach you about the learner.
+- A forced interest reads as fake; use an interest only where the object truly fits the idea.
+- A chapter that moves on too early is the usual way a course fails.
+
+## Verification
+
+- Every file you report as built exists and was opened (PDF pages rendered and read).
+- `PROGRESS.md` shows the new status and the next step, and nothing is `approved` that the user did not approve.

@@ -1,0 +1,6 @@
+{
+  "groupings": [
+    { "title": "Trading", "skills": ["jupiter-trading"] },
+    { "title": "Learning", "skills": ["learning-material", "web-research", "illustrator", "publisher"] }
+  ]
+}

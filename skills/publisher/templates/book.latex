@@ -1,0 +1,337 @@
+% publisher pandoc template — calm A4 reference book
+% Engine: xelatex / lualatex / tectonic (uses fontspec)
+\documentclass[$body_size_pt$pt,$paper$,oneside,openany]{book}
+
+% --- Geometry -----------------------------------------------------------
+\usepackage[
+  a4paper,
+  inner=$margin_side_mm$mm,
+  outer=$margin_side_mm$mm,
+  top=$margin_top_mm$mm,
+  bottom=$margin_bottom_mm$mm,
+  footskip=14mm,
+  headsep=8mm
+]{geometry}
+
+% --- Column gutter (used when two-column body is active) ---------------
+\setlength{\columnsep}{$column_sep_mm$mm}
+\setlength{\columnseprule}{0pt}
+
+% --- Color palette (mirrors the illustration palette) ---------
+\usepackage{xcolor}
+\definecolor{paperCream}{HTML}{$color_paper_cream$}
+\definecolor{charcoalBrown}{HTML}{$color_charcoal_brown$}
+\definecolor{sageGreen}{HTML}{$color_sage_green$}
+\definecolor{skyBlue}{HTML}{$color_sky_blue$}
+\definecolor{warmCoral}{HTML}{$color_warm_coral$}
+\definecolor{sunflower}{HTML}{$color_sunflower$}
+\definecolor{brickRed}{HTML}{$color_brick_red$}
+\definecolor{lavenderMist}{HTML}{$color_lavender_mist$}
+\definecolor{earthTan}{HTML}{$color_earth_tan$}
+% Dark heading colour: a deep pine — keeps a hint of the sage identity but
+% prints with strong contrast (the light sageGreen washed out on paper).
+\definecolor{headingDark}{HTML}{2C4A3A}
+
+% Default text color
+\AtBeginDocument{\color{charcoalBrown}}
+
+% --- Fonts (fontspec) ---------------------------------------------------
+\usepackage{fontspec}
+$mainfont_setup$
+$monofont_setup$
+$if(has_urdu)$
+% Urdu (Nastaliq) font family — only defined for an Urdu edition.
+$urdufont_setup$
+$endif$
+
+% --- Microtype: kerning, justification, character protrusion -----------
+\usepackage{microtype}
+
+% --- Line spacing -------------------------------------------------------
+\usepackage{setspace}
+\setstretch{$line_stretch$}
+
+% --- Graphics -----------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{ {./} }
+% Default sizing for any inline figure produced by pandoc from `![alt](path)`
+% so the image always fits a single A4 page beside the running prose.
+$if(two_column)$
+% In two-column mode an inline image lives inside a \columnwidth-wide column.
+% Sizing it to \textwidth (the full text block) makes it ~150% of the column
+% and it overflows the right margin. Use \linewidth (= current column width)
+% so it always fits the column it sits in.
+\setkeys{Gin}{width=$image_width_frac$\linewidth, height=0.40\textheight, keepaspectratio}
+$else$
+\setkeys{Gin}{width=$image_width_frac$\textwidth, height=0.48\textheight, keepaspectratio}
+$endif$
+
+% --- Tables (pandoc emits longtable + booktabs) ------------------------
+\usepackage{longtable,booktabs,array,calc}
+$if(two_column)$
+% longtable cannot operate while @twocolumn is set (it spans pages, not
+% columns). Bracket each longtable with \onecolumn / \twocolumn so wide
+% reference tables get their own full-width page and the two-column body
+% resumes afterwards.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{longtable}{\onecolumn}
+\AfterEndEnvironment{longtable}{\twocolumn}
+$endif$
+\usepackage{caption}
+\captionsetup{
+  font={small,color=charcoalBrown},
+  labelfont={small,bf,color=sageGreen},
+  labelsep=period,
+  skip=4pt
+}
+
+% --- Lists --------------------------------------------------------------
+\usepackage{enumitem}
+\setlist{itemsep=2pt,parsep=2pt,topsep=4pt}
+
+% --- Block quote styling -----------------------------------------------
+\usepackage{quoting}
+\quotingsetup{
+  font={itshape,color=charcoalBrown},
+  leftmargin=1.6em,
+  rightmargin=0pt,
+  vskip=4pt
+}
+\let\oldquote\quote
+\let\oldendquote\endquote
+\renewenvironment{quote}{\begin{quoting}\color{charcoalBrown}}{\end{quoting}}
+
+% --- Footnotes: bottom-anchored, sage rule, smaller -------------------
+\usepackage[bottom,hang,flushmargin]{footmisc}
+\renewcommand{\footnoterule}{%
+  \kern -3pt
+  {\color{sageGreen}\hrule width 0.35\columnwidth height 0.4pt}%
+  \kern 2.5pt
+}
+\renewcommand{\footnotesize}{\fontsize{9pt}{12pt}\selectfont}
+
+% --- Section styling via titlesec --------------------------------------
+\usepackage{titlesec}
+
+% Suppress LaTeX's automatic chapter number ("Chapter 1\n\nThe toolkit...");
+% the markdown H1 already carries its own "Chapter NN — Title" label.
+\setcounter{secnumdepth}{-1}
+
+% Chapter opener: a slim sage rule, the title in serif, charcoal,
+% generous space below for the image to sit.
+\titleformat{\chapter}[block]
+  {\normalfont\Huge\color{charcoalBrown}}
+  {}{0pt}
+  {\color{headingDark}\hrule height 0.6pt\vspace{14pt}\raggedright}
+  [\vspace{4pt}{\color{headingDark}\hrule height 0.6pt}]
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+
+% Section (page) titles in the dark pine heading colour — print-safe, was
+% the light sageGreen which washed out on paper.
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{headingDark}}
+  {}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{charcoalBrown}}
+  {}{0pt}{}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape\color{charcoalBrown}}
+  {}{0pt}{}
+
+% --- Chapter-opening image macro ---------------------------------------
+% Used by build.py via raw-LaTeX injection right after each H1.
+% Single-column mode: centred inline, no float, slim earth-tan rule below.
+% Two-column mode:    figure*[!t] so the image spans both columns as a
+%                     banner under the chapter title (which also spans).
+$if(two_column)$
+\newcommand{\chapterimage}[1]{%
+  \begin{figure*}[!t]%
+    \centering%
+    \includegraphics[width=$image_width_frac$\textwidth,height=0.40\textheight,keepaspectratio]{#1}%
+    \par\vspace{2pt}%
+    {\color{earthTan}\hrule height 0.3pt}%
+  \end{figure*}%
+}
+$else$
+\newcommand{\chapterimage}[1]{%
+  \begin{center}%
+    \includegraphics[width=$image_width_frac$\textwidth,height=0.40\textheight,keepaspectratio]{#1}%
+  \end{center}%
+  \vspace{-2pt}%
+  {\color{earthTan}\hrule height 0.3pt}%
+  \vspace{14pt}%
+}
+$endif$
+
+% --- Half-page image (half-page bilingual picture-book mode) -----------
+% Used by build.py via raw-LaTeX injection in --half-page mode: each
+% section's image is pinned (non-floating, caption-less) to the upper half
+% of the page, with the bilingual two-column text flowing directly below.
+% Replaces both the duplicated \chapterimage opener and pandoc's floating
+% "Figure N" figure (which migrated off its own page). A slim earth-tan
+% rule separates the image from the text, matching \chapterimage.
+$if(half_page)$
+\newcommand{\halfpageimage}[1]{%
+  \par\nobreak
+  \begin{center}%
+    \includegraphics[width=$image_width_frac$\textwidth,height=0.42\textheight,keepaspectratio]{#1}%
+  \end{center}%
+  \vspace{-2pt}%
+  {\color{earthTan}\hrule height 0.3pt}%
+  \vspace{9pt}%
+  \nobreak
+}
+$endif$
+
+% --- Full-page plate (facing-plate picture-book mode) ------------------
+% Used by build.py via raw-LaTeX injection in --facing-plates mode: the image
+% page is rendered as a caption-less plate filling its own page, facing the
+% text page. The surrounding \newpage in the source markdown puts it on a fresh
+% page; here we just center it vertically and scale it to fill.
+$if(facing_plates)$
+\newcommand{\fullpageplate}[1]{%
+  \thispagestyle{fancy}%
+  \begingroup
+  \centering
+  \null\vfill
+  \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{#1}\par
+  \vfill
+  \endgroup
+}
+$endif$
+
+% --- Hyperref (load late) ----------------------------------------------
+\usepackage[unicode,colorlinks,linkcolor=charcoalBrown,urlcolor=skyBlue,citecolor=sageGreen]{hyperref}
+
+% --- Headers & footers --------------------------------------------------
+% Page numbers appear in the center bottom of every page, in charcoal-brown
+% at body-text size, so they are legible at arm's length and never get lost
+% under an illustration. The chapter-opener "plain" style and the TOC pages
+% use the same footer for consistency. EVERY page carries a number, the
+% cover included, in one arabic sequence starting at 1 on the cover — so the
+% printed number always equals the PDF page index (no roman front matter).
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\color{charcoalBrown}\normalsize\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[C]{\color{charcoalBrown}\normalsize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Widow / orphan control --------------------------------------------
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+% --- Line-breaking safety net ------------------------------------------
+% Lets LaTeX stretch the inter-word glue a little when a paragraph would
+% otherwise overflow the right margin. Cheaper than \sloppy and visually
+% indistinguishable in body text.
+\setlength{\emergencystretch}{3em}
+
+% Allow line breaks inside inline-code spans (e.g. `[^kebab-case-slug]`)
+% so long footnote-marker examples don't run into the right margin.
+\let\origtexttt\texttt
+\renewcommand{\texttt}[1]{\origtexttt{\hspace{0pt}#1\hspace{0pt}}}
+\sloppy
+
+% --- Pandoc helpers (must be defined before the body is inserted) -----
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+}
+
+% --- Bilingual two-column block (EN left, DE right) --------------------
+% Renders side-by-side EN/DE columns. The source-side syntax is a
+% pandoc fenced-div triplet (requires `+fenced_divs`):
+%
+%     ::: bilingual
+%     ::: en
+%     English text here. **Bold** and *italic* markdown work normally.
+%     :::
+%     ::: de
+%     Deutscher Text hier.
+%     :::
+%     :::
+%
+% The actual LaTeX is produced by the `divs-to-environments.lua` filter,
+% which emits a tabular with two raggedright p-columns of equal width.
+% No template-side env definitions are needed for `bilingual` / `en` / `de` —
+% the filter handles all rendering. The `array` package (already loaded
+% above with longtable+booktabs) provides the >{...}-prefix syntax used
+% by the filter to set per-column alignment.
+
+% --- Title page ---------------------------------------------------------
+\title{$if(title)$$title$$else$$default_title$$endif$}
+\author{$if(author)$$author$$endif$}
+\date{$if(date)$$date$$endif$}
+
+$if(has_urdu)$
+% --- Bidi (RTL Urdu) — MUST load last, after hyperref ------------------
+\usepackage{bidi}
+$endif$
+
+\begin{document}
+
+% --- Cover --------------------------------------------------------------
+% Vertically centred composition: image, slim sage rule, title, subtitle,
+% slim sage rule, author / date. \vfill / \vfill brackets keep the block
+% balanced regardless of how tall the cover image renders.
+\begin{titlepage}
+\thispagestyle{fancy}
+\begin{center}
+\vspace*{\fill}
+$if(cover_image)$
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{$cover_image$}\par
+  \vspace{30pt}
+$endif$
+  {\color{headingDark}\hrule width 0.42\textwidth height 0.6pt}\par
+  \vspace{18pt}
+  {\Huge\color{charcoalBrown}$if(title)$$title$$else$$default_title$$endif$\par}
+  \vspace{12pt}
+$if(subtitle)$
+  {\Large\itshape\color{charcoalBrown}$subtitle$\par}
+  \vspace{12pt}
+$endif$
+  {\color{headingDark}\hrule width 0.42\textwidth height 0.6pt}\par
+$if(author)$
+  \vspace{26pt}
+  {\large\color{earthTan}$author$\par}
+$endif$
+$if(date)$
+  \vspace{6pt}
+  {\small\color{earthTan}$date$\par}
+$endif$
+$if(epigraph)$
+  \vspace{30pt}
+  \begin{minipage}{0.70\textwidth}
+  \centering\itshape\color{charcoalBrown}$epigraph$
+  \end{minipage}\par
+$endif$
+\vspace*{\fill}
+\end{center}
+\end{titlepage}
+% titlepage resets the page counter in oneside mode; the cover is page 1.
+\setcounter{page}{2}
+
+% --- Table of contents --------------------------------------------------
+\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{\color{charcoalBrown}\normalfont Contents}
+\tableofcontents
+\cleardoublepage
+
+% --- Switch to two-column body (if requested) --------------------------
+% \twocolumn issues an implicit \clearpage and sets the @twocolumn flag,
+% which makes \chapter render its heading spanning both columns via
+% \@topnewpage. The cover (titlepage env) and TOC above stay single-column.
+$if(two_column)$\twocolumn$endif$
+
+% --- Body ---------------------------------------------------------------
+$body$
+
+\end{document}

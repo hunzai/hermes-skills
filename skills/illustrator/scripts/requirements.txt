@@ -4,3 +4,4 @@ PyYAML>=6
 # compose: read .docx input documents. PDF input uses the system `pdftotext`
 # (poppler-utils) — checked at runtime, not pip-installed.
 python-docx>=1.1.0
+Pillow>=10

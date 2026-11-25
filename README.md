@@ -12,13 +12,14 @@ tested in CI.
 | [`web-research`](skills/web-research/SKILL.md) | Topic + sources → one sourced `research.md` | none | Hermes `web` toolset |
 | [`illustrator`](skills/illustrator/SKILL.md) | Document → colour-consistent prompts → Replicate images, pay-once | spend | `REPLICATE_API_TOKEN` |
 | [`publisher`](skills/publisher/SKILL.md) | Chaptered markdown → A4 book PDF; question list → worksheet | none | `pandoc`, `tectonic`, poppler |
+| [`motion-studio`](skills/motion-studio/SKILL.md) | Question → researched script → narrated film drawn in code (three.js / Rough.js on Remotion) | spend | Node + npm, ffmpeg, `ELEVENLABS_API_KEY`, your brand folder |
 
 ## Install
 
 ```bash
 hermes skills tap add hunzai/hermes-skills
 hermes skills install hunzai/hermes-skills/jupiter-trading
-hermes skills install hunzai/hermes-skills/learning-material   # also install web-research, illustrator, publisher
+hermes skills install hunzai/hermes-skills/learning-material   # also install web-research, illustrator, publisher, motion-studio
 ```
 
 or one skill straight from GitHub: `hermes skills install hunzai/hermes-skills/skills/jupiter-trading`.
@@ -55,4 +56,8 @@ financial advice. Learning material is not a substitute for a teacher, therapist
 ## License
 
 MIT, see [LICENSE](LICENSE). `jupiter-trading` calls `@jup-ag/cli` (GPL-3.0) as an external
-program; no GPL code is included here.
+program; no GPL code is included here. `motion-studio` installs Remotion at setup time (not bundled):
+Remotion is free for individuals and companies of up to 3 people, larger companies need a
+[Remotion licence](https://www.remotion.dev/license). Bundled third-party files keep their own licences:
+fonts under SIL OFL 1.1 (`engine/assets/fonts/OFL.txt`), WebXR hand models under MIT
+(`engine/remotion/assets/LICENSE-webxr-hands.md`).

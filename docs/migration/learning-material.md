@@ -31,9 +31,20 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - The course tracker file is `COURSE.md` (was `CLAUDE.md`, a Claude Code auto-load file).
 - "Corrections update this skill" now uses Hermes `skill_manage`; general rules only.
 
+## Added for the biology course (the tools chapter 1 was built with)
+
+- `references/chapter-format.md`: the approved chapter structure (syllabus quote, big question, "How it
+  works" for the film, words to know, exam practice with school command words, model answers in two languages).
+- `templates/science-practice.tex`: the 6-page science sheet (picture pages, teaching pages, school-style test);
+  compiles on its own to 6 A4 pages (tested).
+- `references/film-recipe.md` + `references/film-example/` (legend, scene brief, the shared 3D rig, one scene)
+  from the approved chapter-1 film; learner details removed.
+- Exercise art: the course folder's one-off `trim.py`/`crop.py` became `illustrator/scripts/art_tools.py`
+  (`trim`, `crop`, `style-ref`), tested.
+
 ## Not carried over yet
 
 - content-studio's film stage, packaging and its `content` CLI state machine (needs motion-studio).
-- Extra outputs: motion-studio, play-world, stem, audiobook, animator, editor, elevenlabs. Procedure 6
-  tells the agent to use an installed skill or say it is missing, as the source did.
+- Extra outputs: play-world, stem, audiobook, animator, editor. Procedure 6 tells the agent to use an
+  installed skill or say it is missing, as the source did. Films: the `motion-studio` skill.
 - Telegram delivery: Hermes's own messaging gateway replaces the `/telegram:media` offer.

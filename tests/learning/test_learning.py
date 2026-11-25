@@ -69,16 +69,22 @@ class FactCheck(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("tectonic") and shutil.which("pdfinfo"), "needs tectonic + pdfinfo")
 class Template(unittest.TestCase):
-    def test_compiles_to_four_a4_pages_without_images(self):
+    def pages(self, name):
         work = Path(tempfile.mkdtemp())
         try:
-            shutil.copy(SKILL / "templates" / "practice-sheet.tex", work)
-            subprocess.run(["tectonic", "-X", "compile", "practice-sheet.tex"], cwd=work, check=True, capture_output=True)
-            info = subprocess.run(["pdfinfo", str(work / "practice-sheet.pdf")], capture_output=True, text=True).stdout
-            self.assertRegex(info, r"Pages:\s+4\n")
+            shutil.copy(SKILL / "templates" / f"{name}.tex", work)
+            subprocess.run(["tectonic", "-X", "compile", f"{name}.tex"], cwd=work, check=True, capture_output=True)
+            info = subprocess.run(["pdfinfo", str(work / f"{name}.pdf")], capture_output=True, text=True).stdout
             self.assertIn("595.28 x 841.89 pts (A4)", info)
+            return int(info.split("Pages:")[1].split()[0])
         finally:
             shutil.rmtree(work)
+
+    def test_practice_sheet_is_four_a4_pages_without_images(self):
+        self.assertEqual(self.pages("practice-sheet"), 4)
+
+    def test_science_sheet_is_six_a4_pages_without_images(self):
+        self.assertEqual(self.pages("science-practice"), 6)
 
 
 if __name__ == "__main__":

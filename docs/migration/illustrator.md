@@ -18,6 +18,11 @@ Sources: plugin `illustrator` 1.2.0, skills `compose` and `render`; scripts `ren
   community skill. The Replicate SDK reads the token; a 401/403 now aborts the whole batch with a clear
   message (verified against the live API: no prediction is created, nothing is paid).
 
+## Added
+
+- `scripts/art_tools.py` (`trim`, `crop`, `style-ref`): the image steps the biology exercises used between
+  rendering and typesetting, formerly one-off scripts in the course folder. Tested (`tests/illustrator/test_art_tools.py`).
+
 ## Not carried over
 
 - `stylize` (reference-image minting, 481-line script). Add it as its own skill when a course needs

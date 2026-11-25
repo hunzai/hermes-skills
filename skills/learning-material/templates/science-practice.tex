@@ -1,0 +1,425 @@
+% Science practice TEMPLATE (6 A4 pages, two language columns): 2 picture pages (key words as pictures), 2 teaching pages, 2 test pages in a German school-test style (command words, points). Rules: ../references/practice-sheet.md ("Science subjects").
+% Worked example: biology "characteristics of life". Pictures are optional: \pic draws a labelled frame when an image file is missing, so this file compiles on its own. Art: render with the illustrator skill, then trim/crop with its art_tools.py.
+\newcommand{\SheetHeadEN}{Biology · Chapter 1 · Characteristics of life}
+\newcommand{\SheetHeadDE}{Biologie · Kapitel 1 · Kennzeichen des Lebendigen}
+% Compile a sheet with:  tectonic NN-slug.tex   (xelatex engine; fonts: Open Sans)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=22mm,bottom=20mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Open Sans}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{2E6F4E}
+\definecolor{soft}{HTML}{6B645A}
+\definecolor{dot}{HTML}{E3A72F}
+\definecolor{paper}{HTML}{FFF8E8}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.5}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\lhead{\small\color{soft}\SheetHeadEN}
+\rhead{\small\color{soft}\SheetHeadDE}
+\cfoot{\small\color{soft}\thepage}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}[\vspace{-2pt}{\color{accent}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+% \Q{label}{English}{Deutsch}: one question, German in grey beneath
+\newcommand{\Q}[3]{\par\vspace{6pt}\noindent\begin{minipage}{\textwidth}\raggedright\textbf{\color{accent}#1}\quad #2\par\vspace{1pt}{\small\color{soft}#3}\end{minipage}\par\vspace{2pt}}
+\newcommand{\ans}[1]{\rule[-2pt]{#1}{0.4pt}}
+\newcommand{\gap}{\vspace{5pt}}
+% a row of n gold dots
+\newcommand{\dotsrow}[1]{\tikz[baseline=-0.6ex]{\foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.5pt] (\i*0.85,0) circle (0.3);}}}
+\newcommand{\rulebox}[2]{\begin{tcolorbox}[colback=paper,colframe=accent!70,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt]\textbf{\color{accent}#1}\par\small #2\end{tcolorbox}}
+\usepackage{paracol}
+\setlength{\columnsep}{10mm}
+\setlength{\columnseprule}{0.4pt}
+\colseprulecolor{accent!30}
+\tcbset{every box/.style={before skip=0pt,after skip=0pt}}
+% ---- pieces -------------------------------------------------------------
+\newcommand{\DS}{0.78}   % dot spacing (cm)
+\newcommand{\RS}{0.29}   % dot radius (cm)
+\newcommand{\dotrow}[1]{\tikz[baseline=-0.6ex]{\foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.5pt] (\i*\DS,0) circle (\RS);}}}
+\newcommand{\ringdots}[2]{\tikz[baseline=-0.6ex]{%
+ \foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.5pt] (\i*\DS,0) circle (\RS);}
+ \pgfmathtruncatemacro{\g}{#1/#2}
+ \foreach \k in {1,...,\g}{\draw[accent,line width=1.1pt,rounded corners=8pt] ({(\k-1)*#2*\DS+\DS-0.42},-0.42) rectangle ({\k*#2*\DS+0.42},0.42);}}}
+\newcommand{\banner}[1]{\begin{tcolorbox}[colback=accent,colframe=accent,arc=3pt,boxrule=0pt,left=8pt,top=4pt,bottom=4pt]{\large\bfseries\color{white}#1}\end{tcolorbox}\par\vspace{6pt}}
+\newcommand{\badge}[1]{\tikz[baseline=(n.base)]\node[circle,fill=accent,text=white,inner sep=0pt,minimum size=6mm,font=\bfseries](n){#1};}
+\newcommand{\bx}{\tikz[baseline=-1.2mm]\draw[accent!70,line width=0.7pt,rounded corners=2pt,fill=white] (0,-2.4mm) rectangle (13mm,5mm);}
+\newcommand{\pill}[1]{\tikz[baseline=(p.base)]\node[draw=accent!70,rounded corners=6pt,inner xsep=7pt,inner ysep=3pt,line width=0.6pt](p){#1};}
+\newcommand{\lbl}[1]{{\small\bfseries\color{accent}\MakeUppercase{#1}}\par\vspace{3pt}}
+\newcommand{\infobox}[2][paper]{\begin{tcolorbox}[colback=#1,colframe=accent!45,boxrule=0.6pt,arc=3pt,left=7pt,right=7pt,top=6pt,bottom=6pt]\raggedright #2\end{tcolorbox}}
+\newcommand{\rulebig}[1]{\begin{tcolorbox}[colback=accent!12,colframe=accent,boxrule=1.2pt,arc=3pt,left=7pt,right=7pt,top=7pt,bottom=7pt]\raggedright\large #1\end{tcolorbox}}
+\newcommand{\card}[3][white]{\begin{tcolorbox}[colback=#1,colframe=accent!35,boxrule=0.6pt,arc=3pt,left=6pt,right=4pt,top=7pt,bottom=8pt]\raggedright\hangindent=8mm\hangafter=1\makebox[8mm][l]{\badge{#2}}#3\end{tcolorbox}}
+\newcommand{\step}[2]{\par\vspace{1pt}{\small\color{soft}#1}\enspace #2}
+% colour code: tested number = bold green; remainder 0 = green chip; other remainder = gold chip
+\newcommand{\tn}[1]{\textbf{\color{accent}#1}}
+\newcommand{\rz}[1]{\tikz[baseline=(c.base)]\node[fill=accent,text=white,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+\newcommand{\rn}[1]{\tikz[baseline=(c.base)]\node[fill=dot,text=black,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+% picture steps: plates of cookies + a dashed remainder tray
+\newcommand{\cookie}[1]{\draw[fill=dot,draw=black!70,line width=0.5pt] #1 circle (0.21);}
+\newcommand{\plate}[3]{\draw[fill=black!6,draw=black!35,line width=0.6pt] #1 ellipse (#2 and #3);}
+\newcommand{\tray}{\draw[accent!70,dashed,line width=0.8pt,rounded corners=6pt] (5.35,-0.5) rectangle (7.45,0.5);}
+% \seeA{groups caption}{remainder word}: 6 cookies, 2 on each plate, nothing left
+\newcommand{\seeA}[2]{\begin{tikzpicture}[baseline=0]
+\foreach \x in {0.8,2.45,4.1}{\plate{(\x,0)}{0.72}{0.36}\cookie{(\x-0.27,0)}\cookie{(\x+0.27,0)}}
+\tray
+\node[font=\small] at (2.45,-0.85) {#1};
+\node[font=\small] at (6.4,-0.85) {#2 \rz{0}};
+\end{tikzpicture}}
+% \seeB: 7 cookies, 2 on each plate, 1 left over in the tray
+\newcommand{\seeB}[2]{\begin{tikzpicture}[baseline=0]
+\foreach \x in {0.8,2.45,4.1}{\plate{(\x,0)}{0.72}{0.36}\cookie{(\x-0.27,0)}\cookie{(\x+0.27,0)}}
+\tray\cookie{(6.4,0)}
+\node[font=\small] at (2.45,-0.85) {#1};
+\node[font=\small] at (6.4,-0.85) {#2 \rn{1}};
+\end{tikzpicture}}
+\newcommand{\DE}{\switchcolumn}
+\newcommand{\EN}{\switchcolumn*}
+\setlength{\parskip}{0pt}
+% small grouped dots for the "find the factors" rows
+\newcommand{\sringdots}[2]{\tikz[baseline=-0.6ex]{%
+ \foreach \i in {1,...,#1}{\draw[fill=dot,draw=black!70,line width=0.35pt] (\i*0.29,0) circle (0.1);}
+ \pgfmathtruncatemacro{\g}{#1/#2}
+ \foreach \k in {1,...,\g}{\draw[accent,line width=0.8pt,rounded corners=3pt] ({(\k-1)*#2*0.29+0.29-0.15},-0.17) rectangle ({\k*#2*0.29+0.15},0.17);}}}
+% a number with a green circle drawn around it (factor) / a plain grey number (not a factor)
+\newcommand{\cnum}[1]{\tikz[baseline=(n.base)]\node[circle,draw=accent,line width=1.3pt,inner sep=1pt,minimum size=9mm,font=\LARGE\bfseries\color{accent}](n){#1};}
+\newcommand{\xnum}[1]{\tikz[baseline=(n.base)]\node[circle,inner sep=1pt,minimum size=9mm,font=\LARGE\color{soft}](n){#1};}
+\newcommand{\pnum}[1]{\tikz[baseline=(n.base)]\node[circle,inner sep=1pt,minimum size=8mm,font=\Large](n){#1};}
+\newcommand{\frow}[4]{\par\vspace{3pt}\makebox[37mm][l]{\sringdots{12}{#1}}{\small 12 : #1 = #2 \ #3 #4}}
+\usetikzlibrary{decorations.pathreplacing,arrows.meta}
+% the answer (number of full plates) = plate-coloured chip; remainder = green (0) / gold (other)
+\newcommand{\qn}[1]{\tikz[baseline=(c.base)]\node[fill=black!8,draw=black!45,text=black,rounded corners=3pt,inner xsep=5pt,inner ysep=2pt,font=\bfseries](c){#1};}
+\newcommand{\bcookie}[1]{\draw[fill=dot,draw=black!70,line width=0.6pt] #1 circle (0.3);}
+% \divpic{n}{left}: n cookies in a row, then 2 plates of 6 and a dashed box with `left` cookies
+\newcommand{\divpic}[2]{\begin{tikzpicture}[scale=0.86]
+\foreach \i in {1,...,#1}{\bcookie{({0.15+\i*1.2},0)}\node[font=\small\color{soft}] at ({0.15+\i*1.2},-0.6) {\i};}
+\draw[-{Stealth[length=3mm]},soft,line width=1pt] (8.3,-1.0) -- (8.3,-1.9);
+\node[font=\large\bfseries,anchor=west] at (8.6,-1.45) {#1 : 6};
+\foreach \px/\k in {3.2/1,8.6/2}{
+ \plate{(\px,-3.3)}{2.0}{0.95}
+ \foreach \dx in {-0.75,0,0.75}{\foreach \dy in {-0.33,0.33}{\bcookie{(\px+\dx,-3.3+\dy)}}}
+ \node[circle,draw=black!45,fill=white,inner sep=1pt,minimum size=6mm,font=\small\bfseries] at (\px-2.25,-2.5) {\k};}
+\draw[accent!70,dashed,line width=1pt,rounded corners=8pt] (12.3,-4.15) rectangle (16.4,-2.45);
+\ifnum#2>0 \bcookie{(14.35,-3.3)}\fi
+\draw[decorate,decoration={brace,mirror,amplitude=7pt},black!55,line width=1pt] (1.1,-4.5) -- (10.7,-4.5);
+\node at (5.9,-5.2) {\Large\qn{2}};
+\draw[decorate,decoration={brace,mirror,amplitude=7pt},black!55,line width=1pt] (12.3,-4.5) -- (16.4,-4.5);
+\node at (14.35,-5.2) {\Large\ifnum#2=0 \rz{0}\else\rn{#2}\fi};
+\end{tikzpicture}}
+\usepackage{graphicx}
+% \pic{width}{height}{file}: the image if it exists, else a dashed placeholder frame of the same size
+\newcommand{\pic}[3]{\IfFileExists{#3}{\includegraphics[width=#1]{#3}}{\tikz\draw[black!35,dashed,rounded corners=4pt] (0,0) rectangle (#1,#2) node[midway,font=\small\color{soft}]{\detokenize{#3}};}}
+% \scene{image}{remainder chip}: picture 180mm wide; plate badges 1, 2; brace under plates -> answer 2; brace under tray -> remainder
+\newcommand{\scene}[2]{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=south west,inner sep=0] at (0,0) {\pic{180mm}{60mm}{#1}};
+\foreach \px/\k in {26.4/1,76.3/2}{\node[circle,draw=black!45,fill=white,line width=0.8pt,minimum size=8mm,font=\large\bfseries] at (\px-19,56) {\k};}
+\draw[decorate,decoration={brace,mirror,amplitude=8pt},black!55,line width=1.2pt] (5,6) -- (98,6);
+\node at (51.5,-3.5) {\LARGE\qn{2}};
+\draw[decorate,decoration={brace,mirror,amplitude=8pt},black!55,line width=1.2pt] (124,14) -- (168,14);
+\node at (146,4.5) {\LARGE #2};
+\end{tikzpicture}}
+
+\newcommand{\yes}{\tikz[baseline=0]\draw[accent,line width=1.3pt,line cap=round,line join=round] (0,0.45ex) -- (0.3em,0) -- (0.8em,1.1ex);}
+\newcommand{\no}{{\color{soft}--}}
+\newcommand{\num}[1]{\tikz[baseline=(n.base)]\node[circle,fill=accent,text=white,inner sep=0pt,minimum size=4.6mm,font=\footnotesize\bfseries](n){#1};}
+% two-line picture label: English, German underneath in grey
+\newcommand{\plab}[2]{\begin{tabular}{@{}c@{}}\textbf{#1}\\[-1pt]{\small\color{soft}#2}\end{tabular}}
+\newcommand{\pts}[1]{\hfill\mbox{\small\color{soft}/\,#1\,P}}
+\newcommand{\task}[3]{\badge{#1}\ \textbf{#2}\pts{#3}\par\vspace{2pt}}
+\newcommand{\aline}{\par\vspace{7mm}{\color{black!30}\hrule}}
+\newcommand{\alines}[1]{\foreach \i in {1,...,#1}{\aline}\par}
+\newcommand{\tickbox}{\tikz[baseline=-0.6ex]\draw[accent!70,line width=0.7pt,rounded corners=1pt] (0,-1.8mm) rectangle (4mm,2.2mm);}
+
+% picture row with two-line labels (English, German underneath) at fractions of the width
+\newcommand{\picrow}[3]{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=south west,inner sep=0] (im) at (0,0) {\pic{#1mm}{0.287*#1mm}{#2}};
+\foreach \fx/\en/\de in {#3}{\node at (\fx*#1,-5) {\plab{\en}{\de}};}
+\end{tikzpicture}}
+% one characteristic: number, picture, English term, German term, two short meaning lines
+\definecolor{cream}{RGB}{254,248,229}
+\newcommand{\sign}[7]{\begin{tcolorbox}[enhanced,width=57mm,height=96mm,colback=cream,colframe=accent!35,boxrule=0.6pt,arc=4pt,left=3pt,right=3pt,top=4pt,bottom=4pt,halign=center,valign=top,nobeforeafter,box align=top]
+\parbox[c][52mm][c]{50mm}{\centering\IfFileExists{#2}{\includegraphics[height=50mm,width=50mm,keepaspectratio]{#2}}{\pic{50mm}{50mm}{#2}}}\par\vspace{5pt}
+\num{#1}\ {\large\textbf{#3}}\par{\color{soft}#4}\par\vspace{4pt}{\small\hyphenpenalty=10000 #5}\par{\small\hyphenpenalty=10000\color{soft}#6}
+\end{tcolorbox}}
+\begin{document}
+\newgeometry{left=15mm,right=15mm,top=20mm,bottom=14mm}\setlength{\headwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parskip}{0pt}
+% ===== PAGE A: ALIVE OR NOT (pictures) =====
+\begin{paracol}{2}
+\raggedright
+{\LARGE\bfseries\color{accent} Alive or not alive?}
+\DE\raggedright
+{\LARGE\bfseries\color{accent} Lebendig oder nicht?}
+\end{paracol}
+
+\vspace{8pt}
+\begin{tcolorbox}[colback=accent!6,colframe=accent,boxrule=1.2pt,arc=4pt,left=6pt,right=6pt,top=6pt,bottom=12pt]
+{\Large\bfseries\color{accent} organisms \ = \ alive}\hfill{\large\color{soft} Lebewesen = lebendig}\par\vspace{6pt}
+{\centering\picrow{165}{art/scene-groups.jpg}{0.088/plant/die Pflanze,0.359/animal/das Tier,0.63/fungus/der Pilz,0.863/bacteria/die Bakterien}\par}
+\end{tcolorbox}
+\vspace{10pt}
+\begin{tcolorbox}[colback=black!3,colframe=black!35,boxrule=1.2pt,arc=4pt,left=6pt,right=6pt,top=6pt,bottom=12pt]
+{\Large\bfseries\color{soft} non-living things \ = \ not alive}\hfill{\large\color{soft} unbelebte Dinge = nicht lebendig}\par\vspace{6pt}
+{\centering\picrow{165}{art/scene-nonliving.jpg}{0.1/stone/der Stein,0.381/car/das Auto,0.664/robot/der Roboter,0.918/candle flame/die Kerzenflamme}\par}
+\end{tcolorbox}
+\vspace{10pt}
+\begin{paracol}{2}
+\raggedright
+\infobox[white]{\lbl{Words to learn}
+\textbf{organism} = a living thing\par\vspace{3pt}
+\textbf{non-living} = not alive\par\vspace{3pt}
+\textbf{characteristics of life} = the 6 signs that show something is alive (next page)}
+\DE\raggedright
+\infobox[white]{\lbl{Wörter zum Lernen}
+\textbf{Lebewesen} = ein lebendes Ding\par\vspace{3pt}
+\textbf{unbelebt} = nicht lebendig\par\vspace{3pt}
+\textbf{Kennzeichen des Lebendigen} = die 6 Zeichen, dass etwas lebt (nächste Seite)}
+\end{paracol}
+
+\newpage
+% ===== PAGE B: THE 6 CHARACTERISTICS (pictures) =====
+\begin{paracol}{2}
+\raggedright
+{\LARGE\bfseries\color{accent} 6 signs of life}
+\DE\raggedright
+{\LARGE\bfseries\color{accent} 6 Kennzeichen}
+\end{paracol}
+
+\vspace{10pt}
+{\centering
+\sign{1}{art/sign1-movement.jpg}{Movement}{Bewegung}{moves by itself}{bewegt sich von selbst}{}\hfill\sign{2}{art/sign2-sensitivity.jpg}{Sensitivity}{Reizbarkeit}{stimulus $\rightarrow$ reaction}{Reiz $\rightarrow$ Reaktion}{}\hfill\sign{3}{art/sign3-metabolism.jpg}{Metabolism}{Stoffwechsel}{takes in, changes, gives off}{aufnehmen, umwandeln,\\ abgeben}{}\par\vspace{14pt}
+\sign{4}{art/sign4-growth.jpg}{Growth}{Wachstum}{gets bigger}{wird größer}{}\hfill\sign{5}{art/sign5-reproduction.jpg}{Reproduction}{Fortpflanzung}{makes offspring}{bildet Nachkommen}{}\hfill\sign{6}{art/sign6-cells.jpg}{Made of cells}{Aufbau aus Zellen}{made of cells}{besteht aus Zellen}{}\par}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\rulebig{\textbf{\color{accent}The rule is:}\\ all 6 $\rightarrow$ alive.\\ only 1 or 2 $\rightarrow$ not alive.}
+\DE\raggedright
+\rulebig{\textbf{\color{accent}Die Regel:}\\ alle 6 $\rightarrow$ lebendig.\\ nur 1 oder 2 $\rightarrow$ nicht lebendig.}
+\end{paracol}
+
+\newpage
+% ===== PAGE 1: TEACH (characteristics, seed and pebble) =====
+\begin{paracol}{2}
+\raggedright
+{\LARGE\bfseries\color{accent} What is alive?}\par\vspace{4pt}A living thing is called an \textbf{organism}. To decide if something is alive, biologists check the \textbf{characteristics of life}.
+\DE\raggedright
+{\LARGE\bfseries\color{accent} Was ist lebendig?}\par\vspace{4pt}Ein lebendes Ding heißt \textbf{Lebewesen}. Ob etwas lebt, prüfen Biologen mit den \textbf{Kennzeichen des Lebendigen}.
+\end{paracol}
+
+\vspace{4pt}{\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=south west,inner sep=0] at (0,0) {\pic{150mm}{61.9mm}{art/scene-seed-pebble.jpg}};
+\node at (28.5,-5) {\plab{seed}{der Samen}};
+\node at (120,-5) {\plab{pebble}{der Kieselstein}};
+\node[font=\small\color{soft},align=center] at (75,40) {same pot, same wet soil,\\ same light};
+\end{tikzpicture}\par}
+\vspace{4pt}
+\begin{paracol}{2}
+\raggedright
+\infobox[white]{\lbl{The 6 characteristics of life}\par\vspace{2pt}\num{1}\ \textbf{Movement}: moves by itself.
+\par\vspace{2pt}\num{2}\ \textbf{Sensitivity}: notices a stimulus (light, sound, touch) and reacts.
+\par\vspace{2pt}\num{3}\ \textbf{Metabolism}: takes in substances, changes them, gives off substances.
+\par\vspace{2pt}\num{4}\ \textbf{Growth}: gets bigger and develops.
+\par\vspace{2pt}\num{5}\ \textbf{Reproduction}: makes offspring of the same kind.
+\par\vspace{2pt}\num{6}\ \textbf{Made of cells}: made of cells, the smallest living building blocks.}
+\DE\raggedright
+\infobox[white]{\lbl{Die 6 Kennzeichen des Lebendigen}\par\vspace{2pt}\num{1}\ \textbf{Bewegung}: bewegt sich von selbst.
+\par\vspace{2pt}\num{2}\ \textbf{Reizbarkeit}: bemerkt einen Reiz (Licht, Ton, Berührung) und reagiert.
+\par\vspace{2pt}\num{3}\ \textbf{Stoffwechsel}: nimmt Stoffe auf, wandelt sie um, gibt Stoffe ab.
+\par\vspace{2pt}\num{4}\ \textbf{Wachstum}: wird größer und entwickelt sich.
+\par\vspace{2pt}\num{5}\ \textbf{Fortpflanzung}: bildet Nachkommen der gleichen Art.
+\par\vspace{2pt}\num{6}\ \textbf{Aufbau aus Zellen}: besteht aus Zellen, den kleinsten lebenden Bausteinen.}
+\end{paracol}
+
+\vspace{5pt}{\small\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c l l l c@{}}
+ & \textbf{English} & \textbf{Deutsch} & \textbf{Seed / Samen} & \textbf{Pebble / Kiesel}\\ \hline
+\num{1} & Movement & Bewegung & \yes\ {\small the shoot bends to the light} & \no \\
+\num{2} & Sensitivity & Reizbarkeit & \yes\ {\small reacts to the light} & \no \\
+\num{3} & Metabolism & Stoffwechsel & \yes\ {\small takes in water, gives off oxygen} & \no \\
+\num{4} & Growth & Wachstum & \yes\ {\small root and shoot grow} & \no \\
+\num{5} & Reproduction & Fortpflanzung & \yes\ {\small flower makes new seeds} & \no \\
+\num{6} & Made of cells & Aufbau aus Zellen & \yes\ {\small leaf is made of cells} & \no \\
+\hline
+ & \multicolumn{2}{l}{\textbf{Alive? / Lebendig?}} & \textbf{\color{accent}yes / ja: an organism} & \textbf{\color{soft}no / nein}\\
+\end{tabular}\par}
+\vspace{5pt}
+\begin{paracol}{2}
+\raggedright
+\rulebig{\textbf{\color{accent}The rule is:} something is alive only if it shows \textbf{all six} characteristics of life.}
+\DE\raggedright
+\rulebig{\textbf{\color{accent}Die Regel:} Etwas lebt nur, wenn es \textbf{alle sechs} Kennzeichen des Lebendigen zeigt.}
+\end{paracol}
+
+\newpage
+% ===== PAGE 2: TEACH (all of them, groups, how to answer) =====
+\begin{paracol}{2}
+\raggedright
+{\LARGE\bfseries\color{accent} All of them, not just one}
+\DE\raggedright
+{\LARGE\bfseries\color{accent} Alle, nicht nur eines}
+\end{paracol}
+
+\vspace{5pt}{\centering\small\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l l c c c c c c l@{}}
+\textbf{English} & \textbf{Deutsch} & \num{1} & \num{2} & \num{3} & \num{4} & \num{5} & \num{6} & \textbf{Alive? / Lebendig?}\\ \hline
+dog & {\color{soft}der Hund} & \yes & \yes & \yes & \yes & \yes & \yes & \textbf{\color{accent}yes / ja}\\
+tree & {\color{soft}der Baum} & \yes & \yes & \yes & \yes & \yes & \yes & \textbf{\color{accent}yes / ja}\\
+seed & {\color{soft}der Samen} & \yes & \yes & \yes & \yes & \yes & \yes & \textbf{\color{accent}yes / ja}\\
+car & {\color{soft}das Auto} & \no & \no & \no & \no & \no & \no & \textbf{\color{soft}no / nein}\\
+candle flame & {\color{soft}die Kerzenflamme} & \no & \no & \no & \no & \no & \no & \textbf{\color{soft}no / nein}\\
+robot & {\color{soft}der Roboter} & \no & \no & \no & \no & \no & \no & \textbf{\color{soft}no / nein}\\
+virus & {\color{soft}das Virus} & \no & \no & \no & \no & \no & \no & \textbf{\color{soft}no / nein}\\
+\end{tabular}\par}
+{\footnotesize\color{soft}\num{1}--\num{6} = the characteristics on page 1 / die Kennzeichen auf Seite 1. The seed is resting; with water and warmth it grows. / Der Samen ruht; mit Wasser und Wärme wächst er.}
+\vspace{5pt}
+\begin{paracol}{2}
+\raggedright
+\infobox{\lbl{Trick question: the candle flame}A flame uses oxygen, gets bigger and flickers. But it is \textbf{not made of cells}, does not react to stimuli and has no offspring. So it is \textbf{not alive}.}
+\DE\raggedright
+\infobox{\lbl{Fangfrage: die Kerzenflamme}Eine Flamme verbraucht Sauerstoff, wird größer und flackert. Aber sie \textbf{besteht nicht aus Zellen}, reagiert nicht auf Reize und hat keine Nachkommen. Also ist sie \textbf{nicht lebendig}.}
+
+\EN
+\vspace{4pt}\infobox[white]{\lbl{Plants and light}Plant shoots grow \textbf{toward the light}. This shows \textbf{sensitivity} and \textbf{movement}.}
+\DE
+\vspace{4pt}\infobox[white]{\lbl{Pflanzen und Licht}Pflanzensprosse wachsen \textbf{zum Licht}. Das zeigt \textbf{Reizbarkeit} und \textbf{Bewegung}.}
+\end{paracol}
+
+\vspace{5pt}{\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\node[anchor=south west,inner sep=0] at (0,0) {\pic{165mm}{47.9mm}{art/scene-groups.jpg}};
+\node at (15.5,-5) {\plab{plants}{die Pflanzen}};
+\node at (59,-5) {\plab{animals}{die Tiere}};
+\node at (104,-5) {\plab{fungi}{die Pilze}};
+\node at (147,-5) {\plab{bacteria}{die Bakterien}};
+\end{tikzpicture}\par}
+\vspace{3pt}{\centering\small All four groups are organisms. / Alle vier Gruppen sind Lebewesen.\par}
+\vspace{5pt}
+\begin{paracol}{2}
+\raggedright
+\infobox[white]{\lbl{How to answer a test question}
+\textbf{Name} (Nenne): write the terms. No sentence needed.\par\vspace{2pt}
+\textbf{Describe} (Beschreibe): say what happens, step by step.\par\vspace{2pt}
+\textbf{Explain} (Erkläre): say why, with the right terms.\par\vspace{2pt}
+\textbf{Give a reason} (Begründe): answer, then ``because \ldots''.\par\vspace{4pt}
+{\small\color{soft}Example:} Is a seed alive?\\ Yes, \textbf{because} it shows all six characteristics of life: with water it takes in substances and grows.}
+\DE\raggedright
+\infobox[white]{\lbl{So beantwortest du eine Testfrage}
+\textbf{Nenne}: Schreibe die Begriffe auf. Kein Satz nötig.\par\vspace{2pt}
+\textbf{Beschreibe}: Sage, was passiert, Schritt für Schritt.\par\vspace{2pt}
+\textbf{Erkläre}: Sage, warum, mit den Fachbegriffen.\par\vspace{2pt}
+\textbf{Begründe}: Antwort, dann „weil …“.\par\vspace{4pt}
+{\small\color{soft}Beispiel:} Lebt ein Samen?\\ Ja, \textbf{weil} er alle sechs Kennzeichen des Lebendigen zeigt: Mit Wasser nimmt er Stoffe auf und wächst.}
+\end{paracol}
+
+\newpage
+% ===== PAGE 3: TEST part 1 =====
+\begin{paracol}{2}
+\raggedright
+\banner{Test: characteristics of life}{\color{soft}You need a pencil. Take your time. Answer in English or in German.}
+\DE\raggedright
+\banner{Test: Kennzeichen des Lebendigen}{\color{soft}Du brauchst einen Bleistift. Lass dir Zeit. Antworte auf Deutsch oder Englisch.}
+\end{paracol}
+
+\vspace{6pt}
+\begin{paracol}{2}
+\raggedright
+\task{1}{Name the six characteristics of life.}{6}
+\DE\raggedright
+\task{1}{Nenne die sechs Kennzeichen des Lebendigen.}{6}
+\end{paracol}
+\begin{paracol}{2}
+\num{1}\aline\par\vspace{2pt}\num{2}\aline\par\vspace{2pt}\num{3}\aline
+\switchcolumn
+\num{4}\aline\par\vspace{2pt}\num{5}\aline\par\vspace{2pt}\num{6}\aline
+\end{paracol}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\task{2}{Draw a line from each English word to its German word.}{4}
+\DE\raggedright
+\task{2}{Verbinde jedes englische Wort mit dem deutschen Wort.}{4}
+\end{paracol}
+{\centering\begin{tabular}{l p{40mm} l}
+metabolism \quad$\bullet$ & & $\bullet$\quad die Zelle\\[7mm]
+stimulus \quad$\bullet$ & & $\bullet$\quad der Stoffwechsel\\[7mm]
+offspring \quad$\bullet$ & & $\bullet$\quad die Nachkommen\\[7mm]
+cell \quad$\bullet$ & & $\bullet$\quad der Reiz\\
+\end{tabular}\par}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\task{3}{Living or non-living? Make one cross in each row.}{7}
+\DE\raggedright
+\task{3}{Lebend oder unbelebt? Mache in jeder Zeile ein Kreuz.}{7}
+\end{paracol}
+{\centering\renewcommand{\arraystretch}{1.5}\begin{tabular}{l l c c}
+ & & \textbf{living / lebend} & \textbf{non-living / unbelebt}\\ \hline
+cat & {\color{soft}die Katze} & \tickbox & \tickbox\\
+stone & {\color{soft}der Stein} & \tickbox & \tickbox\\
+mushroom & {\color{soft}der Pilz} & \tickbox & \tickbox\\
+car & {\color{soft}das Auto} & \tickbox & \tickbox\\
+bacterium & {\color{soft}das Bakterium} & \tickbox & \tickbox\\
+seed & {\color{soft}der Samen} & \tickbox & \tickbox\\
+candle flame & {\color{soft}die Kerzenflamme} & \tickbox & \tickbox\\
+\end{tabular}\par}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\task{4}{Fill in the gaps. Words: react, stimulus}{2}A \underline{\hspace{24mm}} is a signal from outside, for example light or touch. Living things notice it and \underline{\hspace{24mm}} to it.
+\DE\raggedright
+\task{4}{Fülle die Lücken. Wörter: Reiz, reagieren}{2}Ein \underline{\hspace{24mm}} ist ein Signal von außen, zum Beispiel Licht oder Berührung. Lebewesen bemerken ihn und \underline{\hspace{24mm}} darauf.
+\end{paracol}
+
+\newpage
+% ===== PAGE 4: TEST part 2 =====
+\begin{paracol}{2}
+\raggedright
+\task{5}{A seed and a pebble lie in the same pot of wet soil. Describe what happens to each of them in the next weeks.}{3}
+\DE\raggedright
+\task{5}{Ein Samen und ein Kieselstein liegen im selben Topf mit nasser Erde. Beschreibe, was in den nächsten Wochen mit beiden passiert.}{3}
+\end{paracol}
+\alines{4}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\task{6}{Explain what metabolism means. Use the words take in, change and give off.}{3}
+\DE\raggedright
+\task{6}{Erkläre, was Stoffwechsel bedeutet. Benutze die Wörter aufnehmen, umwandeln und abgeben.}{3}
+\end{paracol}
+\alines{3}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\task{7}{A candle flame uses oxygen and gets bigger. Is it alive? Give a reason.}{2}
+\DE\raggedright
+\task{7}{Eine Kerzenflamme verbraucht Sauerstoff und wird größer. Lebt sie? Begründe.}{2}
+\end{paracol}
+\alines{3}
+\vspace{14pt}
+\begin{paracol}{2}
+\raggedright
+\task{8}{Cress grows in a box. Light comes in only through a hole on the right. a) Which way do the shoots grow? b) Which characteristic of life does this show?}{2}
+\DE\raggedright
+\task{8}{Kresse wächst in einer Kiste. Licht kommt nur durch ein Loch rechts. a) In welche Richtung wachsen die Sprosse? b) Welches Kennzeichen des Lebendigen zeigt das?}{2}
+\end{paracol}
+{\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\draw[black!60,line width=0.8pt,fill=black!4] (0,0) rectangle (50,28);
+\fill[white] (49.2,14) rectangle (50.8,22); \draw[black!60,line width=0.8pt] (50,14) -- (50,22);
+\foreach \y in {15,17,19,21}{\draw[dot!90!black,-{Stealth[length=2mm]},line width=0.7pt] (64,\y) -- (52,\y);}
+\node[font=\small\color{soft}] at (66,24) {light};
+\node[font=\small\color{soft}] at (66,10) {Licht};
+\draw[black!50,fill=white] (12,2) rectangle (38,5);
+\foreach \x in {15,19,...,35}{\draw[accent,line width=0.8pt] (\x,5) -- (\x,10);}
+\node[font=\small\color{soft}] at (25,-3) {cress / Kresse};
+\end{tikzpicture}\par}\par a)\aline\par b)\aline
+\vspace{14pt}
+
+\vspace{4pt}{\hfill\large\textbf{Points / Punkte:} \underline{\hspace{14mm}} / 29\par}
+\end{document}

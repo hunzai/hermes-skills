@@ -6,19 +6,19 @@ description: >
   then build the next lesson's printable pack (A4 PDF with pictures and
   exercises) or a practice set for a chapter (teaching page + 3 levels, two
   languages), track every approval in PROGRESS.md, and learn from each lesson
-  and each correction. Composes web-research, illustrator and publisher. Use
+  and each correction. Composes web-research, illustrator, publisher and motion-studio. Use
   when the user wants to teach or practise something with a learner, asks for
   a course, syllabus, workbook, worksheet, exercises or practice sheet for a
   chapter, "material for day N", "the next chapter", exam practice, or says
   "continue the course" for anything under learning/.
-version: 1.0.0
+version: 1.1.0
 author: hunzai
 license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
     tags: [Education, Courses, Worksheets, Parenting, Tutoring]
-    related_skills: [web-research, illustrator, publisher]
+    related_skills: [web-research, illustrator, publisher, motion-studio]
     requires_toolsets: [terminal]
   house:
     risk: spend
@@ -30,7 +30,7 @@ required_environment_variables: []
 # Learning material: research → book → lesson packs → practice sets
 
 Decides the order, the gates and the tracking; every heavy step is another skill:
-`web-research` (research), `illustrator` (pictures, paid), `publisher` (PDFs). Never
+`web-research` (research), `illustrator` (pictures, paid), `publisher` (PDFs), `motion-studio` (films, paid narration). Never
 re-implement research, rendering or PDF building here.
 
 A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
@@ -55,7 +55,7 @@ A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
    sources is the research) with `web-research`. The report ends in rules a parent can act on,
    says what the evidence does not show, and when a professional is needed. Facts that will be
    taught become claims with sources (`references/fact-check.md`) and pass an independent QA round.
-3. **Plan** `syllabus.md`: one-line rules for every chapter, a fixed lesson routine (same steps
+3. **Plan** `syllabus.md` (for a course that follows a school syllabus: `references/chapter-format.md`): one-line rules for every chapter, a fixed lesson routine (same steps
    and minutes daily), a chapter map easy → expert with a move-on check per chapter, and what
    counts as failure. Then write one chapter at a time as `chNN-<slug>/chNN-<slug>.md`, day by
    day, for the adult, with every factual sentence tagged `[cNN]` and `scripts/factcheck.py`
@@ -66,11 +66,16 @@ A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
    pages as publisher chapters in `chNN-<slug>/print/dayNN/`, write picture prompts, gate (G6),
    render with `illustrator`, build with `publisher`, look at every page (G8), set status `built`.
    Only the next one or two packs; later ones must learn from the lessons.
-6. **Audio, film, interactive** — only after the paper version of that lesson worked, and with the
-   script approved as text first. Use a matching installed skill (`hermes skills list`); if none is
-   installed, say so instead of working around it.
+6. **Film** — a chapter's film is made with the `motion-studio` skill following `references/film-recipe.md`
+   (script from the chapter's "How it works", approved as text first; brand and look fixed once per course).
+   Other formats (audio-only, interactive 3D lessons): only after the paper version worked, with the script
+   approved as text first, using a matching installed skill (`hermes skills list`); if none is installed,
+   say so instead of working around it.
 7. **Practice set for a chapter** — follow `references/practice-sheet.md` and start from
-   `templates/practice-sheet.tex`; only for the chapters the user names.
+   `templates/practice-sheet.tex` (maths and similar: teaching page + 3 levels) or
+   `templates/science-practice.tex` (science: picture pages, teaching pages, school-style test);
+   only for the chapters the user names. Art: `illustrator` renders it (one shared style reference via
+   its `art_tools.py style-ref`), `art_tools.py trim`/`crop` prepare it for the page.
 8. **After each lesson** — record the feedback in `PROGRESS.md` (`feedback in`) and decide in one
    line: repeat, go on, or change the plan.
 

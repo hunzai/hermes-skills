@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# `motion` — the motion-studio CLI, run with the skill's private venv (made by setup.sh).
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+py="${HERMES_HOME:-$HOME/.hermes}/venvs/motion-studio/bin/python"
+[ -x "$py" ] || { echo "motion-studio is not set up: run bash $here/setup.sh" >&2; exit 1; }
+exec "$py" "$here/../engine/motion.py" "$@"

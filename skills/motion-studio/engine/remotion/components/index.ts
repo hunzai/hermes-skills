@@ -1,0 +1,25 @@
+// Registers every library component (each file calls component(...) / objects(...)). One line per file;
+// `motion components test` fails when a .tsx file here is missing from this list.
+import './objects';
+import './chapterCard';
+import './pointBanner';
+import './tiles';
+import './counter';
+import './bars';
+import './ring';
+import './timeline';
+import './flow';
+import './loop';
+import './balance';
+import './angleSum';
+import './lineAngle';
+import './polygonCount';
+import './hexTiling';
+import './braceDemo';
+import './wheelRoll';
+import './endCard';
+import './disclaimer';
+import './title';
+import './quote';
+import './poster';
+import './brandSting';

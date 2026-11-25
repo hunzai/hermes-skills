@@ -9,7 +9,7 @@ description: >
   ledger guarantees a timed-out render is resumed, never paid twice. Use when
   asked to "illustrate this document", "make a picture book from this text",
   "render these prompts", "generate the illustrations" or "rerun the renders".
-version: 1.0.0
+version: 1.1.0
 author: hunzai
 license: MIT
 platforms: [linux, macos]
@@ -51,6 +51,9 @@ $PY $S/scaffold.py --project <project> --plan <project>/.ingest/plan.json
 $PY $S/validate.py <project>
 $PY $S/render.py <project> --dry-run             # lists every prompt, zero API calls
 $PY $S/render.py <project>                       # renders; skips existing images
+$PY $S/art_tools.py style-ref ref.jpg <prompts/*.json>   # one style reference for every render
+$PY $S/art_tools.py trim images/a.jpg a.jpg      # cut the plain background (keeps a margin)
+$PY $S/art_tools.py crop images/b.jpg b.jpg --box 380,300,2780,1290
 ```
 
 Folder contract, payload format and render options: `references/contract.md`.
@@ -91,11 +94,14 @@ Folder contract, payload format and render options: `references/contract.md`.
 - Image models miscount objects and misspell text. Ask for no text in images; when an exact count
   matters, render the scene empty and place the objects with code (see `learning-material`).
 - Aliases are matched as whole words; avoid generic ones ("water") that collide with unrelated text.
+- A consistent look across many separate pictures comes from one shared style reference (`art_tools.py style-ref`),
+  not from repeating style words; check every picture for wrong colours, counts and stray objects anyway.
 - `--force` re-renders and pays again; use it only when the user wants a new image.
 - A prediction still running never triggers the seedream ↔ nano-banana fallback (that would pay twice).
 
 ## Verification
 
 - `render.py` summary shows `err: 0`, and every prompt has `images/<same-stem>.jpg`.
+- After `trim`/`crop`, open the result: nothing of the subject cut off, no stray paper edge or frame.
 - Open the images: the subject matches the chapter, recurring elements keep their colours, no stray text.
 - `_runs.log` records the model used for each image (and `fellback_from` when it fell back).

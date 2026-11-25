@@ -7,13 +7,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install pyyaml replicate requests hermes-agent
+      - run: pip install pyyaml replicate requests pillow hermes-agent
       - run: pip install shellcheck-py
       - name: Lint skills (Hermes schema + house rules + gate parity)
         run: python3 -m hskill lint
       - name: Hermes install scanner (community-tap policy)
         run: python3 -m hskill scan
       - name: Shell scripts
-        run: shellcheck skills/*/scripts/*.sh
+        run: shellcheck skills/*/scripts/*.sh skills/motion-studio/scripts/motion
       - name: Tests
         run: python3 -m unittest discover -s tests -t . -v

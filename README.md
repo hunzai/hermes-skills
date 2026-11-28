@@ -49,9 +49,12 @@ How to write a skill for this repo: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Disclaimer
 
-`jupiter-trading` signs real transactions with your wallet. Leverage can lose more than you expect,
-fast. The gates reduce mistakes; they do not make trades safe or profitable. Nothing here is
-financial advice. Learning material is not a substitute for a teacher, therapist or doctor.
+**Use at your own responsibility.** The software is provided "as is", without warranty (see
+[LICENSE](LICENSE)). `jupiter-trading` signs real transactions with your wallet and leverage can lose
+more than you expect, fast; the gates reduce mistakes, they do not make trades safe or profitable. Paid
+skills (`illustrator`, `motion-studio`) bill your own Replicate and ElevenLabs accounts. Nothing here is
+financial, legal or medical advice, and learning material is not a substitute for a teacher, therapist or
+doctor. Full text: [DISCLAIMER.md](DISCLAIMER.md).
 
 ## License
 

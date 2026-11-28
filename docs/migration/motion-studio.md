@@ -34,7 +34,7 @@ biology course's chapter films.
 - **Hand models as files.** The two WebXR hand models were base64 strings in `hands-data.ts`; the scanner
   read a fragment as a leaked AWS key (*critical*). They are now `engine/remotion/assets/hands/*.glb`
   (byte-identical), inlined by webpack at bundle time, so scenes still need no files.
-- **No built-in brand.** The Ibex Labs sting components, its `seal.mp4` intro and the forest ambience are the
+- **No built-in brand.** The original channel's sting components, its `seal.mp4` intro and the forest ambience are the
   owner's brand, not shipped. A film names a brand folder the user owns (`references/brand.md`), or sets
   `"intro": false`. The `banner` sting (drawn from the brand's own images) remains.
 - **Skill size** stays under Hermes's 1 MB limit (the bundled intro and ambience were 1.4 MB).

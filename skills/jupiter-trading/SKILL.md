@@ -120,6 +120,7 @@ Every gate is a hard stop. Name the gate when you stop at it.
 
 ## Pitfalls
 
+- Use at your own responsibility (MIT, no warranty, not financial advice): this skill signs real transactions. See `DISCLAIMER.md` in the repository.
 - `pnlPct` on positions and history is relative to collateral, not position size. Unrealized USD = pnlPct/100 × size/leverage (`report.py` does this).
 - `priceImpact` is a signed percent (−0.09 means 0.09 %). Compare its absolute value.
 - `--input` defaults to SOL. With SOL as collateral, $10 minimum is checked at the current SOL price.

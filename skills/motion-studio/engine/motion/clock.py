@@ -1,7 +1,8 @@
 """One clock for a scene: how long it is and when each sentence is spoken.
 
 Real timing comes from the film's single narration (<film>/narration.json, written by `motion narrate`);
-before narration exists, timing is estimated at 145 wpm. The Remotion engine (rbuild) reads this.
+before narration exists, timing is estimated at 145 wpm. A SILENT film (film.json "silent": true) never has
+narration: the estimate is its clock, paced at film.json timing.wpm (default 145). The Remotion engine (rbuild) reads this.
 """
 import json
 import math
@@ -24,7 +25,8 @@ def scene_clock(scene_dir):
     root = os.path.dirname(os.path.abspath(scene_dir))
     nj = load_json(os.path.join(root, 'narration.json'))
     narr, lead, tail = spec['narration'], spec.get('lead', 0.4), spec.get('tail', 2.0)      # lead = the short silence before the chapter's first sentence
-    sc = nj and nj.get('scenes', {}).get(spec['slug'])
+    cfg = load_json(os.path.join(root, 'film.json')) or {}
+    sc = nj and not cfg.get('silent') and nj.get('scenes', {}).get(spec['slug'])
     if sc:
         from .film import sha
         if sc['text_hash'] != sha(narr):
@@ -33,12 +35,12 @@ def scene_clock(scene_dir):
     # no narration yet: estimate at WPM. The chapter's first sentence is spoken over the card (starting after the short silence `lead`), the card is held `hold` s more,
     # then sentences 2..n follow; `lead` below is where the animation starts (the card has gone)
     sp = tts.spans(narr)
-    cfg = load_json(os.path.join(root, 'film.json')) or {}
     hold = (cfg.get('timing') or {}).get('hold_s', 0.5)
+    wpm = float((cfg.get('timing') or {}).get('wpm', WPM))
     words = [len(narr[a:b].split()) for a, b in sp]
-    d1 = words[0] / WPM * 60 if words else 0.0
+    d1 = words[0] / wpm * 60 if words else 0.0
     anim_start = lead + d1 + hold if spec.get('card') else lead
-    rest = sum(words[1:] if spec.get('card') else words) / WPM * 60
+    rest = sum(words[1:] if spec.get('card') else words) / wpm * 60
     dur = float(max(spec.get('md_dur', 0), math.ceil((anim_start + rest + tail) / 5) * 5))
     speech_end = dur - tail
     sents = []
@@ -52,7 +54,7 @@ def scene_clock(scene_dir):
         d = (speech_end - anim_start) * (b - a) / total
         sents.append(dict(c0=a, c1=b, t0=round(t, 3), t1=round(t + d, 3)))
         t += d
-    return dict(slug=spec['slug'], dur=dur, lead=anim_start, speech_end=speech_end, sentences=sents, audio_offset=0, has_audio=False, narration=narr, title=spec['title'])
+    return dict(slug=spec['slug'], dur=dur, lead=anim_start, speech_end=speech_end, sentences=sents, audio_offset=0, has_audio=False, silent=bool(cfg.get('silent')), narration=narr, title=spec['title'])
 
 
 def within(s, x):
@@ -74,3 +76,14 @@ def at(clock, phrase, off=0.0):
         if i < s['c1']:
             return round(s['t0'] + within(s, i - s['c0']) + off, 2)
     return round(clock['sentences'][-1]['t1'] + off, 2)
+
+
+def silent_narration(film_root):
+    """narration.json-shaped timing of a silent film (every chapter from the estimated clock, chapters back to back), for the timeline"""
+    scenes, t = {}, 0.0
+    for name in sorted(d for d in os.listdir(film_root) if os.path.exists(os.path.join(film_root, d, 'spec.json'))):
+        c = scene_clock(os.path.join(film_root, name))
+        spec = load_json(os.path.join(film_root, name, 'spec.json'))
+        scenes[c['slug']] = dict(n=spec['n'], start=round(t, 3), lead=c['lead'], speech_end=c['speech_end'], dur=c['dur'], sentences=c['sentences'], spoken_card=False)
+        t += c['dur']
+    return dict(scenes=scenes, total=round(t, 3), cues='sentence')

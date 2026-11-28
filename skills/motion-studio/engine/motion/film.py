@@ -59,7 +59,7 @@ class Film:
             raise SystemExit('not a motion-studio folder (no film.json): %s — run `motion init <script.md>` first' % self.root)
 
     @staticmethod
-    def init(script, slug=None, brand=None):
+    def init(script, slug=None, brand=None, silent=False):
         """A film is always created in a NEW folder films/<name>/motion-studio/ (name, name-v2, name-v3 … — nothing existing is reused or overwritten).
         A script already sitting in a fresh films/<name>/motion-studio/ (made by `motion new`) is used in place; a script anywhere else is copied there as script.md;
         a script inside an already-initialised folder starts the next version and carries that folder's voice/timing/brand settings over."""
@@ -87,7 +87,7 @@ class Film:
                 prev = os.path.join(here[1], '.narration-cache')
                 if os.path.isdir(prev) and not os.path.exists(os.path.join(root, '.narration-cache')):
                     shutil.copytree(prev, os.path.join(root, '.narration-cache'))
-            return Film._write(root, name, script_in, film, old, brand)
+            return Film._write(root, name, script_in, film, old, brand, silent)
         except BaseException:
             if claimed:                                   # a failed init leaves nothing behind (never a half-made folder that would force the next one to -vN)
                 shutil.rmtree(root, ignore_errors=True)
@@ -98,12 +98,14 @@ class Film:
             raise
 
     @staticmethod
-    def _write(root, name, script_in, film, old, brand=None):
-        gv = global_voice()
+    def _write(root, name, script_in, film, old, brand=None, silent=False):
+        gv = {} if silent or old.get('silent') else global_voice()          # a silent film never picks up the saved narrator
         cfg = dict(DEFAULTS)
         cfg.update({k: v for k, v in gv.items() if v})
         cfg.update({k: v for k, v in old.items() if v is not None and k not in ('title', 'script', 'slug')})
         cfg.update(title=film['title'], script=script_in, slug=name)
+        if silent:
+            cfg.update(silent=True, voice=None)         # decided once: no narration, no voice; `motion verify` then expects none
         cfg['films_root'] = os.path.dirname(os.path.dirname(os.path.abspath(root)))   # where films/<name>/ lives (MOTION_FILMS_DIR at init), kept for every later command
         if brand:
             cfg['brand'] = brand                         # the brand folder (films/brand/<name>/) this film's intro, end card, theme and words come from

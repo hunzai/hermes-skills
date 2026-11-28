@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
-# motion-studio — idempotent setup: tool check, a private venv with the ElevenLabs SDK, and the Remotion engine
-# (pinned in engine/remotion/package.json) with its own headless Chrome. Everything installs under
-# ${HERMES_HOME:-~/.hermes}, never inside the skill folder.
+# motion-studio — idempotent setup: tool check, the Remotion engine (pinned in engine/remotion/package.json) with
+# its own headless Chrome, and — only with --with-voice — a private venv with the ElevenLabs SDK for narrated films.
+# Silent films need no Python packages and no key. Everything installs under ${HERMES_HOME:-~/.hermes}, never
+# inside the skill folder.
+# usage: setup.sh [--with-voice]
 set -euo pipefail
+with_voice=0
+for arg in "$@"; do
+  case "$arg" in
+    --with-voice) with_voice=1 ;;
+    *) echo "unknown option: $arg (usage: setup.sh [--with-voice])"; exit 2 ;;
+  esac
+done
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 home="${HERMES_HOME:-$HOME/.hermes}"
@@ -16,9 +25,13 @@ for f in anton-latin-400-normal archivo-latin-400-normal archivo-latin-700-norma
   if [ -f "$root/engine/assets/fonts/$f.woff2" ]; then echo "font $f: ok"; else echo "font $f: MISSING"; ok=0; fi
 done
 [ "$ok" = 1 ] || { echo "setup incomplete: install the missing tools, then re-run"; exit 1; }
-[ -x "$venv/bin/python" ] || python3 -m venv "$venv"
-"$venv/bin/pip" install --quiet --upgrade -r "$here/requirements.txt"
-echo "python venv: ok ($venv)"
+if [ "$with_voice" = 1 ]; then
+  [ -x "$venv/bin/python" ] || python3 -m venv "$venv"
+  "$venv/bin/pip" install --quiet --upgrade -r "$here/requirements.txt"
+  echo "voice (ElevenLabs SDK): ok ($venv)"
+else
+  echo "voice: not installed (silent films only; add it with: setup.sh --with-voice)"
+fi
 mkdir -p "$app"
 if ! cmp -s "$root/engine/remotion/package.json" "$app/package.json" || [ ! -x "$app/node_modules/.bin/remotion" ]; then
   echo "installing the Remotion engine into $app (first run: a few minutes) ..."

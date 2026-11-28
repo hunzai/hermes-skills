@@ -176,7 +176,7 @@ def build(scene_dir, brand='find'):
             o['t0'], o['t1'], o['text'], o['x0'], o['x1'], o['y0'], o['y1'], o['over'])
     if not pts:
         warn += '\n  WARN  no points.json — every narrated sentence needs a plain on-screen point (`motion points init`)'
-    return 'built %s (remotion) dur %s%s%s' % (os.path.basename(scene_dir), clock['dur'], '' if clock['has_audio'] else '  (estimated timing — no narration yet)', warn)
+    return 'built %s (remotion) dur %s%s%s' % (os.path.basename(scene_dir), clock['dur'], '' if clock['has_audio'] else ('  (silent film, paced by the script)' if clock.get('silent') else '  (estimated timing — no narration yet)'), warn)
 
 
 def stills(scene_dir, times, out_dir):

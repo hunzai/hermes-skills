@@ -2,6 +2,8 @@
 
 # motion-studio: script → narrated film
 
+> **Silent film (no voice)?** `references/silent.md` lists what changes: initialise with `--silent`, skip §2 (voice) and §4 (narrate); everything else, including every gate, applies.
+
 Script: the one the user names. Deterministic work is the `motion` CLI; only scene authoring needs you.
 
 ## 0. Preflight

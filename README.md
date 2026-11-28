@@ -12,7 +12,7 @@ tested in CI.
 | [`web-research`](skills/web-research/SKILL.md) | Topic + sources → one sourced `research.md` | none | Hermes `web` toolset |
 | [`illustrator`](skills/illustrator/SKILL.md) | Document → colour-consistent prompts → Replicate images, pay-once | spend | `REPLICATE_API_TOKEN` |
 | [`publisher`](skills/publisher/SKILL.md) | Chaptered markdown → A4 book PDF; question list → worksheet | none | `pandoc`, `tectonic`, poppler |
-| [`motion-studio`](skills/motion-studio/SKILL.md) | Question → researched script → narrated film drawn in code (three.js / Rough.js on Remotion) | spend | Node + npm, ffmpeg, `ELEVENLABS_API_KEY`, your brand folder |
+| [`motion-studio`](skills/motion-studio/SKILL.md) | Question → researched script → film drawn in code (three.js / Rough.js on Remotion), silent or narrated | spend only if narrated | Node + npm, ffmpeg, your brand folder; `ELEVENLABS_API_KEY` only for a voice |
 
 ## Install
 

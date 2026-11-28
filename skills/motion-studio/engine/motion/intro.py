@@ -421,7 +421,12 @@ def _tc(x):
 
 def write_timeline(film_root, il, ol, sting=None):
     """timeline.json + timeline.md: when every part of film-full.mp4 happens and when every sentence is spoken (film-full time)"""
-    nj = json.load(open(os.path.join(film_root, 'narration.json'), encoding='utf-8'))
+    silent = bool(load_json(os.path.join(film_root, 'film.json'), {}).get('silent'))
+    if silent:
+        from .clock import silent_narration
+        nj = silent_narration(film_root)
+    else:
+        nj = json.load(open(os.path.join(film_root, 'narration.json'), encoding='utf-8'))
     rows, md = [], ['# Timeline of film-full.mp4', '', '| From | To | Part |', '| --- | --- | --- |', '| %s | %s | studio sting (no narration) |' % (_tc(0), _tc(sting or il))]
     if sting and il - sting > 0.1:
         md.append('| %s | %s | notice: education & entertainment only (silent) |' % (_tc(sting), _tc(il)))
@@ -430,11 +435,11 @@ def write_timeline(film_root, il, ol, sting=None):
         a = il + sc['start']
         sents = [dict(t0=round(a + s['t0'], 2), t1=round(a + s['t1'], 2), text=spec['narration'][s['c0']:s['c1']].strip()) for s in sc['sentences']]
         rows.append(dict(chapter=sc['n'], slug=slug, start=round(a, 2), card_end=round(a + sc['lead'], 2), speech_end=round(a + sc['speech_end'], 2), end=round(a + sc['dur'], 2), sentences=sents))
-        md.append('| %s | %s | **%s** — chapter card (%s) |' % (_tc(a), _tc(a + sc['lead']), spec['title'], 'the question, spoken' if sc.get('spoken_card') else 'silent'))
+        md.append('| %s | %s | **%s** — chapter card (%s) |' % (_tc(a), _tc(a + sc['lead']), spec['title'], 'the question, spoken' if sc.get('spoken_card') else ('the question, shown' if silent else 'silent')))
         md += ['| %s | %s | %s |' % (_tc(x['t0']), _tc(x['t1']), x['text'].replace('|', '/')) for x in sents]
         md.append('| %s | %s | pause before the next chapter (silent) |' % (_tc(a + sc['speech_end']), _tc(a + sc['dur'])))
     end = il + nj['total']
     md.append('| %s | %s | end card: research sources, thank you (silent) |' % (_tc(end), _tc(end + ol)))
-    json.dump(dict(video='film-full.mp4', narration='narration-full.mp3', sting=[0, sting or il], notice=[sting, il] if sting and il - sting > 0.1 else None, end_card=[round(end, 2), round(end + ol, 2)], total=round(end + ol, 2), cues=nj.get('cues', 'sentence'), chapters=rows), open(os.path.join(film_root, 'timeline.json'), 'w'), indent=1, ensure_ascii=False)
+    json.dump(dict(video='film-full.mp4', narration=None if silent else 'narration-full.mp3', silent=silent, sting=[0, sting or il], notice=[sting, il] if sting and il - sting > 0.1 else None, end_card=[round(end, 2), round(end + ol, 2)], total=round(end + ol, 2), cues=nj.get('cues', 'sentence'), chapters=rows), open(os.path.join(film_root, 'timeline.json'), 'w'), indent=1, ensure_ascii=False)
     open(os.path.join(film_root, 'timeline.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
     return os.path.join(film_root, 'timeline.md')

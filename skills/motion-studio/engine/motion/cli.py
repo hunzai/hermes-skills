@@ -1,7 +1,7 @@
 """motion — question -> script -> narrated motion-graphic film (+ social package, other languages). Commands in pipeline order:
 
   motion check <script.md>                  lint a script: format errors; story, coverage and sources warnings
-  motion init <script.md> [--brand NAME]   parse it (the brand folder under films/brand it uses is saved in film.json): film.json, sources.json, one folder per chapter (spec.json + beats.md)
+  motion init <script.md> [--brand NAME] [--silent]   (--silent: a film with no narration at all — paced by the script's words at timing.wpm; narrate/voice/translate then refuse) parse it (the brand folder under films/brand it uses is saved in film.json): film.json, sources.json, one folder per chapter (spec.json + beats.md)
   motion status [DIR]                       per-chapter progress table
   motion voice list [--grep X] | sample [--dir DIR] --voices A,B [--presets P] | use <voice-id> [--preset P] [--lang L]
   motion points init|check [DIR] [--scene N] [--force]   for every narrated sentence: the on-screen point + what is shown (before scene.tsx)
@@ -29,6 +29,15 @@ from . import narrate, render as R, tts
 from .film import Film
 
 
+def _refuse_silent(d):
+    """a silent film (film.json "silent": true, set by `motion init --silent`) has no voice: say so instead of voicing it"""
+    from .film import load_json
+    cfg = load_json(os.path.join(d or os.getcwd(), 'film.json'), {}) or {}
+    if cfg.get('silent'):
+        sys.exit('this film is silent (film.json "silent": true): it has no narration, voice or translation. '
+                 'To voice it, start a new film from the script with `motion init <script.md>` (without --silent).')
+
+
 def film_of(a):
     return Film(a.dir or os.getcwd())
 
@@ -39,7 +48,7 @@ def main(argv=None):
     d = lambda p: p.add_argument('dir', nargs='?', help='film folder (default: cwd)')
     s = lambda p: p.add_argument('--scene', default='all')
     p = sub.add_parser('check'); p.add_argument('script')
-    p = sub.add_parser('init'); p.add_argument('script'); p.add_argument('--slug', help='film name (default: from the script title, or the folder the script is in)'); p.add_argument('--out', help=argparse.SUPPRESS); p.add_argument('--brand', help='brand folder name under films/brand (every film names its brand; `motion brand --list` shows them)')
+    p = sub.add_parser('init'); p.add_argument('script'); p.add_argument('--slug', help='film name (default: from the script title, or the folder the script is in)'); p.add_argument('--out', help=argparse.SUPPRESS); p.add_argument('--brand', help='brand folder name under films/brand (every film names its brand; `motion brand --list` shows them)'); p.add_argument('--silent', action='store_true', help='a film with no narration: no voice, no ElevenLabs; the script sets the pace')
     p = sub.add_parser('new'); p.add_argument('slug'); p.add_argument('--plugin', default='motion-studio', help='plugin whose output folder to create (default motion-studio)')
     p = sub.add_parser('status'); d(p)
     p = sub.add_parser('voice'); p.add_argument('action', choices=['list', 'sample', 'use']); p.add_argument('arg', nargs='?')
@@ -59,6 +68,8 @@ def main(argv=None):
     p = sub.add_parser('social'); p.add_argument('action', choices=['prep', 'frame', 'image', 'captions', 'lint']); d(p); p.add_argument('--scene'); p.add_argument('--at'); p.add_argument('--name', default='frame')
     p = sub.add_parser('components'); p.add_argument('action', nargs='?', default='list', choices=['list', 'test']); p.add_argument('name', nargs='?'); p.add_argument('--out', default='component-tests')
     a = ap.parse_args(argv)
+    if a.cmd in ('voice', 'narrate', 'translate') or (a.cmd == 'social' and a.action == 'captions'):
+        _refuse_silent(getattr(a, 'dir', None))
 
     if a.cmd == 'check':
         from .lint import check
@@ -85,13 +96,15 @@ def main(argv=None):
             from . import brand as _b
             if not _b.find(os.path.dirname(os.path.abspath(a.script)), name=a.brand):
                 sys.exit('no brand root found (films/brand/) — cannot use brand %r' % a.brand)
-        f = Film.init(a.script, a.slug, a.brand)
+        f = Film.init(a.script, a.slug, a.brand, a.silent)
         print('film folder:', f.root)
         print('film name:  ', f.cfg['slug'], '  (finished files will be films/%s/final/%s.mp4 and .mp3)' % (f.cfg['slug'], f.cfg['slug']))
         for sc in f.scenes():
             print('  ', sc, '  (beats.md + spec.json)')
         print('brand:      ', f.cfg.get('brand') or 'none named — ask the user which brand folder (`motion brand --list`) and re-run with --brand NAME')
-        if not f.cfg.get('voice'):
+        if f.cfg.get('silent'):
+            print('mode:        silent film — no narration, no voice, no ElevenLabs key needed; the script text only sets the pace (film.json timing.wpm, default 145)')
+        elif not f.cfg.get('voice'):
             print('note: no narration voice yet — `motion voice sample` then `motion voice use <id>`')
         return
     if a.cmd == 'voice':

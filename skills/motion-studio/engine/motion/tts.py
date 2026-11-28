@@ -48,7 +48,7 @@ def api_key(start='.'):
     try:
         from elevenlabs.client import ElevenLabs
     except ImportError:
-        sys.exit('the ElevenLabs SDK is missing: run the motion-studio skill\'s scripts/setup.sh')
+        sys.exit('narration needs the ElevenLabs SDK, which setup leaves out unless asked: run the motion-studio skill\'s scripts/setup.sh --with-voice (silent films, `motion init --silent`, never need it)')
     return ElevenLabs(timeout=120)
 
 

@@ -19,6 +19,7 @@ biology course's chapter films.
 | G11 | film §7b explain-back test | Gates, Procedure 8 | instruction (fresh subagent) |
 | G12 | film "Tool-first rule" | Gates | instruction |
 | G13 | "Nothing is ever overwritten" (-v2, -v3) | Gates | `motion new` / `motion init` / `assemble` |
+| G14 | new in 1.1.0 (no source rule): the voice is optional, so the mode must be a decision, not an accident — silent films may not drift into half-narrated ones | Gates, Procedure 0, `references/silent.md` | `motion init --silent`; `narrate`/`voice`/`translate` refuse; `motion verify` fails on narration or a voice in a silent film |
 
 ## Changes needed for Hermes (all verified)
 
@@ -39,6 +40,16 @@ biology course's chapter films.
   `"intro": false`. The `banner` sting (drawn from the brand's own images) remains.
 - **Skill size** stays under Hermes's 1 MB limit (the bundled intro and ambience were 1.4 MB).
 - **SIL OFL notice** added for the bundled Anton and Archivo fonts (`engine/assets/fonts/OFL.txt`).
+
+## Silent films (1.1.0)
+
+The skill no longer depends on ElevenLabs. `motion init --silent` makes a film with no narration, voice or key:
+the script's word count at `timing.wpm` (default 145, the estimate the engine always used before narration)
+sets every chapter's length, `setup.sh` installs no Python packages unless `--with-voice` is given, and
+`ELEVENLABS_API_KEY` is declared `optional`. Gates G5 and G8 apply to narrated films only; every other gate,
+including points (G7), frame and frozen-shot checks (G9), `verify` (G10) and explain-back (G11), applies to
+both. G14 keeps the two modes from mixing. Checked: a two-chapter silent film built, rendered, assembled and
+verified with no voice venv and no key (see the test suite and the run notes in the repository history).
 
 ## Verified end to end
 

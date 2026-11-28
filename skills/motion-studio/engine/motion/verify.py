@@ -56,7 +56,14 @@ def verify(film, lang=None, fix=False):
         rows.append('FAIL  ' + msg)
     def good(msg):
         rows.append('ok    ' + msg)
-    if not nj:
+    silent = bool(film.cfg.get('silent'))               # a silent film is checked as strictly as a voiced one, against its own contract
+    if silent:
+        nj = {'scenes': {}}
+        if os.path.exists(os.path.join(film.root, 'narration.json')) or os.path.exists(nar) or film.cfg.get('voice'):
+            bad('silent film (film.json "silent": true) but narration or a voice is present — remove it, or start a voiced film with `motion init` (no --silent)')
+        else:
+            good('silent film: no narration, no voice (scene lengths come from the script pacing, %s wpm)' % (film.cfg.get('timing') or {}).get('wpm', 145))
+    elif not nj:
         bad('narration.json missing — run `motion narrate`')
         nj = {'scenes': {}}
     else:
@@ -66,11 +73,14 @@ def verify(film, lang=None, fix=False):
     total = 0.0
     for sc in film.scenes():
         spec, n = film.spec(sc), nj['scenes'].get(sc)
+        if silent:
+            from .clock import scene_clock
+            n = dict(dur=scene_clock(film.path(sc))['dur'], text_hash=sha(film.spec(sc)['narration']))
         t = load_json(film.path(sc, 'timing.json'), {})
         mp4 = film.path(sc, 'scene.mp4')
         if not n: bad('%s: not in narration.json' % sc); continue
         if n['text_hash'] != sha(spec['narration']): bad('%s: narration text changed after `motion narrate`' % sc)
-        if t.get('dur') != n['dur']: bad('%s: built for %ss but narration says %ss — run `motion build`' % (sc, t.get('dur'), n['dur']))
+        if t.get('dur') != n['dur']: bad('%s: built for %ss but %s says %ss — run `motion build`' % (sc, t.get('dur'), 'the script pacing' if silent else 'narration', n['dur']))
         if not os.path.exists(mp4): bad('%s: scene.mp4 missing' % sc); continue
         d = _dur(mp4)
         if abs(d - n['dur']) > 0.05: bad('%s: scene.mp4 is %.2fs, expected %.2fs' % (sc, d, n['dur']))
@@ -97,8 +107,10 @@ def verify(film, lang=None, fix=False):
         d = _dur(out)
         (good if abs(d - total) < 0.1 else bad)('film.mp4 %.2fs (scenes add up to %.2fs)' % (d, total))
         s = _run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', out]).strip()
-        (bad if s else good)('film.mp4 has an audio track (%s) — it must have none' % s if s else 'film.mp4 has no audio track (narration is the separate narration.mp3)')
-    if not os.path.exists(nar):
+        (bad if s else good)('film.mp4 has an audio track (%s) — it must have none' % s if s else 'film.mp4 has no audio track (%s)' % ('silent film' if silent else 'narration is the separate narration.mp3'))
+    if silent:
+        pass
+    elif not os.path.exists(nar):
         bad('narration.mp3 missing — run `motion narrate`')
     else:
         if abs(_dur(nar) - total) > 0.1: bad('narration.mp3 is %.2fs, scenes add up to %.2fs' % (_dur(nar), total))
@@ -135,7 +147,7 @@ def verify(film, lang=None, fix=False):
                 (bad if loud else good)('narration-full.mp3 is silent under the intro, every chapter card, every closing pause and the end card%s' % ('' if not loud else ' — speech found in: ' + ', '.join(w[2] for w in loud[:4])))
             if os.path.exists(nar) and (not os.path.exists(nfull) or abs(_dur(nfull) - _dur(full)) > 0.2):
                 bad('narration-full.mp3 is missing or not the same length as film-full.mp4 — run `motion assemble`')
-    if _intro.style_of(film.cfg) and os.path.exists(os.path.join(film.root, 'film-full.mp4')):
+    if not silent and _intro.style_of(film.cfg) and os.path.exists(os.path.join(film.root, 'film-full.mp4')):
         wa = os.path.join(film.root, 'film-with-audio.mp4')
         (good if os.path.exists(wa) and abs(_dur(wa) - _dur(os.path.join(film.root, 'film-full.mp4'))) < 0.2 else bad)('film-with-audio.mp4 (the video with the narration mixed in) exists and matches film-full.mp4' if os.path.exists(wa) else 'film-with-audio.mp4 is missing — run `motion assemble`')
     if _layout.deliverables(film):

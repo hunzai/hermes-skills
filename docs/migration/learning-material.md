@@ -52,6 +52,8 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - Learner details removed: the source's parent quotes, course names and dated corrections are not carried over; the
   corrections rule is the existing "Corrections update the skill" (general rules only).
 
+- 1.2.1: the school-style header says what the document is (`\documentkind`: Learning / Exercises); `check_chapter.py` fails a chapter without it.
+
 ## Not carried over yet
 
 - content-studio's film stage, packaging and its `content` CLI state machine (needs motion-studio).

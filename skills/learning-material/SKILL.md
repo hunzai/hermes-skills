@@ -11,7 +11,7 @@ description: >
   a course, syllabus, workbook, worksheet, exercises or practice sheet for a
   chapter, "material for day N", "the next chapter", exam practice, or says
   "continue the course" for anything under learning/.
-version: 1.2.0
+version: 1.2.1
 author: hunzai
 license: MIT
 platforms: [linux, macos]

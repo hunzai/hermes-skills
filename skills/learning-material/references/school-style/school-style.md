@@ -12,7 +12,7 @@ Why this look: boxed tiles, one font size everywhere and repeated pictures were 
 |---|---|
 | Page | A4, margins 15 mm, header band 40 mm, footer `page / total` in grey |
 | Font | **Lexend** regular + bold (free, SIL OFL; files in `fonts/`, licence `fonts/OFL.txt`) |
-| Header | ink circle with the chapter number, title **English left, German right** (31 pt bold), small "what this page is" line under each, one ink rule. No coloured band |
+| Header | ink circle with the chapter number; the big heading (31 pt bold, **English left, German right**) says **what the document is**: `\documentkind{Learning}{Lernen}` on read.pdf, `\documentkind{Exercises}{Übungen}` on exercises.pdf (the same on every page); under it a small line with the chapter title and, on read pages, the page part (`\sectionis{Examples}{Beispiele}`, `{How to do it}{So geht es}`); one ink rule. No coloured band. The check fails a chapter without `\documentkind` or with the same kind in both files |
 | Sizes (mixed on purpose) | hero sentence 23 pt · sentences 18.5 pt · big verb table 25 pt · instructions 14 pt bold · hints and numbers 11 pt grey |
 | Rows | picture 24 mm column · English 73 mm · German 74 mm, one pair per row (two-language courses; the macros take the two languages as two arguments). Examples: small rows `\srow` (14 pt, 13 mm picture); exercises and worked examples: `\row` (18.5 pt, 17 mm picture) |
 | No boxes round text | no tiles, no frames, no fills. Sentences are plain text; answer places are writing lines |

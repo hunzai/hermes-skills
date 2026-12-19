@@ -7,6 +7,7 @@ FAIL (exit 1) when:
   - a TEMPLATE-CONTENT line is left in read.tex / exercises.tex / theme.tex
   - a chapter file uses colour directly (\\color, \\textcolor, \\colorbox, \\definecolor ...): all colour goes through roles
   - read.tex or exercises.tex does not load ../school/school and \\input{theme} (colours must come from ONE theme.tex)
+  - read.tex or exercises.tex lacks \\documentkind{..}{..} (big heading = what the document is: Learning / Exercises), or both say the same
   - a PDF is not A4, or has an odd number of pages, or does not use Lexend
   - theme.tex lacks a grammar-name \\rolelabel per role, or has fewer than 4 \\themesent rows
   - read.pdf has no theme table on page 1, or exercises.pdf has no colour key on page 1
@@ -38,6 +39,12 @@ def main():
         if r'\input{theme}' not in src[n]: fail('%s.tex must \\input{theme} (one theme.tex for both PDFs)' % n)
     m = re.search(r'\\useroles\{([^}]*)\}', src['theme'])
     enabled = [x.strip() for x in m.group(1).split(',')] if m else []
+    kinds = {}
+    for n in ('read', 'exercises'):
+        m = re.search(r'\\documentkind\{([^}]*)\}\{([^}]*)\}', src[n])
+        if not m: fail('%s.tex has no \\documentkind{EN}{DE}: the top heading must say what the document is (Learning / Exercises), not the chapter title' % n)
+        else: kinds[n] = m.groups()
+    if len(kinds) == 2 and kinds['read'] == kinds['exercises']: fail('read.tex and exercises.tex have the same \\documentkind: learning material and exercises must be told apart')
     if not enabled: fail('theme.tex has no \\useroles{...}')
     if not re.search(r'\\themetitle\{', src['theme']): fail('theme.tex has no \\themetitle{EN}{DE}')
     if not 2 <= len(enabled) <= 4: fail('theme.tex: \\useroles must list 2 to 4 roles (columns of the table)')

@@ -99,26 +99,61 @@ class SchoolStyle(unittest.TestCase):
         try:
             made = self.run_script(self.STYLE / "new_chapter.py", work, "ch01-test", "--num", "1", "--en", "Test", "--de", "Test")
             self.assertEqual(made.returncode, 0, made.stderr)
+            (work / "syllabus.md").write_text("# Syllabus\n| 1 | test |\n")
             ch = work / "ch01-test"
             # the untouched template must FAIL (TEMPLATE-CONTENT left), the cleaned one must PASS
             self.assertNotEqual(self.run_script(self.STYLE / "check_chapter.py", ch).returncode, 0)
-            for f in ("theme", "read", "exercises"):
-                p = ch / f"{f}.tex"
+            for f in ("theme.tex", "read.tex", "exercises.tex", "ch01-test.md"):
+                p = ch / f
                 p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
             ok = self.run_script(self.STYLE / "check_chapter.py", ch)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             self.assertIn("PASS", ok.stdout)
+            self.assertIn("read 2 pages", ok.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def clean_chapter(self, work, name="ch01-test"):
+        self.run_script(self.STYLE / "new_chapter.py", work, name, "--num", "1", "--en", "T", "--de", "T")
+        (work / "syllabus.md").write_text("# Syllabus\n| 1 | test |\n")
+        ch = work / name
+        for f in ("theme.tex", "read.tex", "exercises.tex", f"{name}.md"):
+            p = ch / f
+            p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
+        return ch
+
+    def test_read_must_be_two_squeezed_pages_with_a_concept(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            ch = self.clean_chapter(work)
+            r = ch / "read.tex"
+            r.write_text(r.read_text().replace("\\readmode", "").replace("\\concept{", "\\iffalse\\concept{").replace("{Äpfel}}\n", "{Äpfel}}\\fi\n", 1))
+            bad = self.run_script(self.STYLE / "check_chapter.py", ch)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertTrue("exactly 2" in bad.stdout or "small pictures" in bad.stdout or "body type" in bad.stdout, bad.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def test_lesson_must_build_on_the_previous_chapter(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            self.clean_chapter(work, "ch01-test")
+            self.run_script(self.STYLE / "new_chapter.py", work, "ch02-next", "--num", "2", "--en", "N", "--de", "N")
+            ch2 = work / "ch02-next"
+            for f in ("theme.tex", "read.tex", "exercises.tex", "ch02-next.md"):
+                p = ch2 / f
+                p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
+            self.run_script(self.STYLE / "check_chapter.py", work / "ch01-test")  # builds ch01's read.pdf
+            bad = self.run_script(self.STYLE / "check_chapter.py", ch2)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("previous chapter (ch01-test)", bad.stdout)
         finally:
             shutil.rmtree(work)
 
     def test_raw_colour_is_refused(self):
         work = Path(tempfile.mkdtemp())
         try:
-            self.run_script(self.STYLE / "new_chapter.py", work, "ch01-test", "--num", "1", "--en", "T", "--de", "T")
-            ch = work / "ch01-test"
-            for f in ("theme", "read", "exercises"):
-                p = ch / f"{f}.tex"
-                p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
+            ch = self.clean_chapter(work)
             r = ch / "read.tex"
             r.write_text(r.read_text().replace("\\begin{rows}", "\\textcolor{red}{x}\\begin{rows}", 1))
             bad = self.run_script(self.STYLE / "check_chapter.py", ch)

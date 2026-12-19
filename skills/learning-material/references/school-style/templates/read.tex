@@ -4,15 +4,21 @@
 \input{theme}
 \chapterhead{@NUM@}{@TITLE_EN@}{@TITLE_DE@}
 \documentkind{Learning}{Lernen}
+\readmode
 \begin{document}
 
-% ===== page 1: the theme table first (grammar names as columns), then small example sentences with pictures =====
+% ===== page 1: the theme table, a hand-drawn concept illustration, then many small example rows =====
 \sectionis{Examples}{Beispiele}
 \themetable
 
+\vspace{3mm}
+\hint{The idea in one picture.}{Die Idee in einem Bild.}
+\vspace{2mm}
+\concept{face}{none}{apple}{\W{I}}{\V{like}}{\R{apples}}{\W{ich}}{\V{mag}}{\R{Äpfel}}
+
 \vspace{4mm}
 \hint{Read aloud. Cover it. Say it again.}{Laut lesen. Zudecken. Nochmal sagen.}
-\vspace{3mm}
+\vspace{2mm}
 \begin{rows}
 \srow{1}{book}{\W{I} \V{like} \R{books}.}{\W{Ich} \V{mag} \R{Bücher}.}
 \srow{2}{star}{\W{You} \V{like} \R{stars}.}{\W{Du} \V{magst} \R{Sterne}.}
@@ -22,56 +28,54 @@
 \srow{6}{football}{\W{They} \V{like} \R{football}.}{\W{Sie} \V{mögen} \R{Fußball}.}
 \srow{7}{cookie}{\W{I} \V{like} \R{cookies}.}{\W{Ich} \V{mag} \R{Kekse}.}
 \srow{8}{cloud}{\W{You} \V{like} \R{clouds}.}{\W{Du} \V{magst} \R{Wolken}.}
+\srow{9}{dog}{\W{He} \V{likes} \R{dogs}.}{\W{Er} \V{mag} \R{Hunde}.}
+\srow{10}{cat}{\W{She} \V{likes} \R{cats}.}{\W{Sie} \V{mag} \R{Katzen}.}
+\srow{11}{pizza}{\W{We} \V{like} \R{pizza}.}{\W{Wir} \V{mögen} \R{Pizza}.}
+\srow{12}{planet}{\W{They} \V{like} \R{planets}.}{\W{Sie} \V{mögen} \R{Planeten}.}
 \end{rows}
 \newpage
 
-% ===== page 2: more small example sentences (about 20 words for the frame in the whole chapter) =====
-\sectionis{Examples}{Beispiele}
-\begin{rows}
-\srow{9}{apple}{\W{I} \V{like} \R{apples}.}{\W{Ich} \V{mag} \R{Äpfel}.}
-\srow{10}{dog}{\W{You} \V{like} \R{dogs}.}{\W{Du} \V{magst} \R{Hunde}.}
-\srow{11}{cat}{\W{He} \V{likes} \R{cats}.}{\W{Er} \V{mag} \R{Katzen}.}
-\srow{12}{pizza}{\W{She} \V{likes} \R{pizza}.}{\W{Sie} \V{mag} \R{Pizza}.}
-\srow{13}{music}{\W{We} \V{like} \R{music}.}{\W{Wir} \V{mögen} \R{Musik}.}
-\srow{14}{planet}{\W{They} \V{like} \R{planets}.}{\W{Sie} \V{mögen} \R{Planeten}.}
-\end{rows}
-\newpage
-
-% ===== pages 3-4: how to do the exercises: ONE worked example of EVERY exercise type, answer filled in =====
+% ===== page 2: more examples, then ONE worked example of EVERY exercise type, answer filled in =====
 \sectionis{How to do it}{So geht es}
-\hint{The answer is on the line.}{Die Antwort steht auf der Linie.}
-
-\vspace{4mm}
-\task{A}{Finish the sentence.}{Schreib den Satz zu Ende.}
-\vspace{3mm}
 \begin{rows}
-\row{}{apple}{\W{I} \V{like} \wla{34mm}{\R{apples}}.}{\W{Ich} \V{mag} \wla{34mm}{\R{Äpfel}}.}
+\srow{13}{music}{\W{I} \V{like} \R{music}.}{\W{Ich} \V{mag} \R{Musik}.}
+\srow{14}{apple}{\W{You} \V{like} \R{apples}.}{\W{Du} \V{magst} \R{Äpfel}.}
+\srow{15}{face}{\W{He} \V{likes} \R{fun}.}{\W{Er} \V{mag} \R{Spaß}.}
 \end{rows}
 
+\vspace{3mm}
+\hint{Each task below shows one finished example. The answer is on the line.}{Unter jeder Aufgabe steht ein fertiges Beispiel. Die Antwort steht auf der Linie.}
+
+\vspace{3mm}
+\task{A}{Finish the sentence.}{Schreib den Satz zu Ende.}
 \vspace{2mm}
+\begin{rows}
+\row{}{dog}{\W{I} \V{like} \wla{30mm}{\R{dogs}}.}{\W{Ich} \V{mag} \wla{30mm}{\R{Hunde}}.}
+\end{rows}
+
+\vspace{3mm}
 \task{B}{Write the verb.}{Schreib das Verb.}
 \hint{like \ \ likes}{mag \ \ magst \ \ mögen}
-\vspace{3mm}
-\begin{rows}
-\row{}{pizza}{\W{She} \wla{17mm}{\V{likes}} \R{pizza}.}{\W{Sie} \wla{17mm}{\V{mag}} \R{Pizza}.}
-\end{rows}
-
-\newpage
-\sectionis{How to do it}{So geht es}
-\task{C}{Write the whole sentence.}{Schreib den ganzen Satz.}
-\vspace{3mm}
-\begin{rows}
-\row{}{dog}{\Wb{He}}{\Wb{er}}
-\rowline{\wla{70mm}{\W{He} \V{likes} \R{dogs}.}}{\wla{70mm}{\W{Er} \V{mag} \R{Hunde}.}}
-\rowline{\guidea{who}{verb}{rest}{He}{likes}{dogs}}{\guidea{wer}{Verb}{Rest}{Er}{mag}{Hunde}}
-\end{rows}
-
 \vspace{2mm}
-\task{D}{Answer with a full sentence.}{Antworte im ganzen Satz.}
-\vspace{3mm}
 \begin{rows}
-\row{}{football}{{\bfseries What do you like?}}{{\bfseries Was magst du?}}
-\rowline{\wla{70mm}{\W{I} \V{like} \R{football}.}}{\wla{70mm}{\W{Ich} \V{mag} \R{Fußball}.}}
+\row{}{pizza}{\W{She} \wla{15mm}{\V{likes}} \R{pizza}.}{\W{Sie} \wla{15mm}{\V{mag}} \R{Pizza}.}
+\end{rows}
+
+\vspace{3mm}
+\task{C}{Write the whole sentence.}{Schreib den ganzen Satz.}
+\vspace{2mm}
+\begin{rows}
+\rowt{}{cat}{\Wb{he} · \Vb{like} · \Rb{cats}}{\Wb{er} · \Vb{mögen} · \Rb{Katzen}}
+\rowline{\wla{60mm}{\W{He} \V{likes} \R{cats}.}}{\wla{60mm}{\W{Er} \V{mag} \R{Katzen}.}}
+\rowline{\guidea{who}{verb}{rest}{He}{likes}{cats}}{\guidea{wer}{Verb}{Rest}{Er}{mag}{Katzen}}
+\end{rows}
+
+\vspace{3mm}
+\task{D}{Answer with a full sentence.}{Antworte im ganzen Satz.}
+\vspace{2mm}
+\begin{rows}
+\rowt{}{football}{{\bfseries What do you like?}}{{\bfseries Was magst du?}}
+\rowline{\wla{60mm}{\W{I} \V{like} \R{football}.}}{\wla{60mm}{\W{Ich} \V{mag} \R{Fußball}.}}
 \end{rows}
 
 \end{document}

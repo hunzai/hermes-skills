@@ -11,7 +11,7 @@ description: >
   a course, syllabus, workbook, worksheet, exercises or practice sheet for a
   chapter, "material for day N", "the next chapter", exam practice, or says
   "continue the course" for anything under learning/.
-version: 1.2.1
+version: 1.3.0
 author: hunzai
 license: MIT
 platforms: [linux, macos]
@@ -22,7 +22,7 @@ metadata:
     requires_toolsets: [terminal]
   house:
     risk: spend
-    gates: [G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14]
+    gates: [G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14, G15, G16]
     migrated_from: [learning/learning-material, content-studio, media/illustration-pipeline]
 required_environment_variables: []
 ---
@@ -83,7 +83,7 @@ A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
    (refreshes `<course-dir>/school/`, creates `theme.tex`, `read.tex`, `exercises.tex`). Write `read.tex` first (one worked
    example of every task), then the coverage table, then `exercises.tex` only from it; delete the `TEMPLATE-CONTENT` lines and run
    `python3 ${HERMES_SKILL_DIR}/references/school-style/scripts/check_chapter.py <course-dir>/chNN-<slug>` until it prints PASS.
-   Then G8: look at every page.
+   Then G8: look at every page. The learning page is squeezed (G15: read.pdf exactly 2 pages with `\readmode` small type and pictures and a hand-drawn `\concept` illustration; exercises.pdf at most 4) and builds on the syllabus and the previous chapter (G16: fill the guide's `## Builds on`); the check fails both.
 8. **After each lesson** — record the feedback in `PROGRESS.md` (`feedback in`) and decide in one
    line: repeat, go on, or change the plan.
 
@@ -104,6 +104,8 @@ A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
 - **G14 fact gate** — no chapter, learn page or answer key that states facts is shown or typeset until
   `python3 ${HERMES_SKILL_DIR}/scripts/factcheck.py --research <course>/research --qa <latest round> <files>`
   exits 0: every fact is a claim with a verbatim quote, checked SUPPORTED by an independent subagent.
+- **G15 page budget and squeeze** — `read.pdf` is exactly 2 pages (small type at most 14 pt, small row pictures at most 11 mm, a hand-drawn concept illustration), `exercises.pdf` at most 4 pages and even; enforced by `references/school-style/scripts/check_chapter.py`.
+- **G16 builds on the syllabus and the previous chapter** — `syllabus.md` exists; the chapter guide's `## Builds on` names the syllabus row, the previous chapter and what comes back; read.pdf reuses at least 25% of the previous read.pdf's words; enforced by `check_chapter.py`.
 - **G13 honest limits** — say what the research does not support; the material never replaces a teacher, therapist or doctor.
 
 ## Corrections update the skill

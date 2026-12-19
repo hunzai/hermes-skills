@@ -20,6 +20,8 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 | G12 | "Move to the next chapter only when its check is passed" | Procedure 8 | instruction |
 | G13 | "Honest limits… never a replacement for a teacher, therapist or doctor" | Gates | instruction |
 | G14 | content-studio research + QA gates (claims with verbatim quotes, tiers, independent QA, no untagged facts) | `scripts/factcheck.py`, `references/fact-check.md` | script + independent subagent |
+| G15 | read.pdf exactly 2 pages (squeezed: small type, small pictures, hand-drawn concept illustration); exercises.pdf at most 4 | Gates, `references/school-style/school-style.md` | script (`check_chapter.py` page, type-size, picture-size and `\concept` checks) |
+| G16 | Each lesson builds on the syllabus and the previous chapter | Gates, guide `## Builds on` | script (`check_chapter.py` guide + 25% word carry-over checks) |
 
 ## Changes made for a public repo
 
@@ -52,6 +54,7 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - Learner details removed: the source's parent quotes, course names and dated corrections are not carried over; the
   corrections rule is the existing "Corrections update the skill" (general rules only).
 
+- 1.3.0: G15 (read.pdf exactly 2 squeezed pages, exercises.pdf at most 4) and G16 (builds on the syllabus and the previous chapter), both script-checked; the school-style template is now 2 + 2 pages with a hand-drawn `\concept` illustration.
 - 1.2.1: the school-style header says what the document is (`\documentkind`: Learning / Exercises); `check_chapter.py` fails a chapter without it.
 
 ## Not carried over yet

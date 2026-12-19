@@ -13,7 +13,7 @@ Why this look: boxed tiles, one font size everywhere and repeated pictures were 
 | Page | A4, margins 15 mm, header band 40 mm, footer `page / total` in grey |
 | Font | **Lexend** regular + bold (free, SIL OFL; files in `fonts/`, licence `fonts/OFL.txt`) |
 | Header | ink circle with the chapter number; the big heading (31 pt bold, **English left, German right**) says **what the document is**: `\documentkind{Learning}{Lernen}` on read.pdf, `\documentkind{Exercises}{Übungen}` on exercises.pdf (the same on every page); under it a small line with the chapter title and, on read pages, the page part (`\sectionis{Examples}{Beispiele}`, `{How to do it}{So geht es}`); one ink rule. No coloured band. The check fails a chapter without `\documentkind` or with the same kind in both files |
-| Sizes (mixed on purpose) | hero sentence 23 pt · sentences 18.5 pt · big verb table 25 pt · instructions 14 pt bold · hints and numbers 11 pt grey |
+| Sizes (mixed on purpose) | exercises: sentences 18.5 pt · instructions 14 pt bold · hints and numbers 11 pt grey; read.pdf is squeezed with `\readmode` (see Page budget below) |
 | Rows | picture 24 mm column · English 73 mm · German 74 mm, one pair per row (two-language courses; the macros take the two languages as two arguments). Examples: small rows `\srow` (14 pt, 13 mm picture); exercises and worked examples: `\row` (18.5 pt, 17 mm picture) |
 | No boxes round text | no tiles, no frames, no fills. Sentences are plain text; answer places are writing lines |
 | Writing line | solid base line + dotted guide line above it (`\wl{len}`); worked answers sit on the line (`\wla`) |
@@ -55,12 +55,13 @@ in read and exercises. Do not colour anything else. Never use red for anything b
 python3 ${HERMES_SKILL_DIR}/references/school-style/scripts/new_chapter.py learning/<course> chNN-slug --num N --en "…" --de "…"
 ```
 This refreshes `<course-dir>/school/` (`school.sty`, `fonts/`, pictures) and creates `chNN-slug/` with `theme.tex`,
-`read.tex`, `exercises.tex` from `templates/` (a complete, working 4 + 2 page example chapter, with
-the page pattern: p1 theme table + say-it hint + 8 small example rows, p2 more examples, p3–4 one
+`read.tex`, `exercises.tex` and the guide `chNN-slug.md` from `templates/` (a complete, working 2 + 2 page example chapter, with
+the page pattern: p1 theme table + concept illustration + 12 small example rows, p2 more examples + one
 worked example of **every** exercise type). Then, in this order (THE RULE):
 
-1. Write `theme.tex`. 2. Write `read.tex` (replace all example content; add pages in pairs; read.pdf is finished first).
-3. Write the coverage table in `chNN-slug.md`. 4. Write `exercises.tex` (pairs of pages, as many items as fit).
+1. Write `theme.tex`. 2. Fill `## Builds on` in the guide (syllabus row, previous chapter, what comes back, the one new idea).
+3. Write `read.tex` (replace all example content; exactly 2 pages; read.pdf is finished first). 4. Write the coverage table in
+`chNN-slug.md`, then `exercises.tex` (2 or 4 pages, as many items as fit).
 5. Delete the `TEMPLATE-CONTENT` lines. 6. `python3 …/scripts/check_chapter.py <course-dir>/chNN-slug` until PASS.
 7. **Look at every page** (`pdftoppm -r 60 -png`): no wrapped sentence, no gap, picture matches the word, colours as the
    table says. The check proves the rules; only looking proves the page. 8. Update `PROGRESS.md`.
@@ -85,6 +86,21 @@ chapter specifics go in `chNN-slug/check-allow.txt`, one word per line, each jus
   pale objects get an `edge`), no red unless the thing is red (red is the verb colour: avoid red-dominant
   pictures where the colour code matters — pepperoni and tomato are brown/orange here).
 - No faces of real people, no names, no text inside pictures.
+
+## Page budget and squeeze (gated, 2026-12-19: "squeeze learning material in 2 pages, small fonts, small images, hand-style illustrations; exercises max 4 pages")
+
+| Part | Rule | Gate in `check_chapter.py` |
+|---|---|---|
+| read.pdf | **exactly 2 pages** | FAIL otherwise |
+| exercises.pdf | **at most 4 pages**, even (2 or 4); as many items as fit | FAIL otherwise |
+| Type | `\readmode` in `read.tex`: sentences 12.5 pt, example rows 12 pt, theme table 12 pt; body type never over 14 pt | FAIL over 14 pt (measured in the PDF) |
+| Pictures | row pictures 8.5-10 mm in read.pdf (at most 11 mm); exercises keep 17 mm hints | FAIL over 11 mm in read.pdf |
+| Hand-drawn concept | at least one `\concept{pic}{pic or none}{pic}{EN x3}{DE x3}` per read.pdf: pictures joined by wobbly hand-drawn arrows, labels in role colours, explaining the chapter's idea (who → verb → rest, one thing grows into another …). More concept illustrations are welcome where a new idea needs one; draw new pictures when the library lacks them | FAIL when none |
+| Builds on | the chapter guide `chNN-slug.md` (created by `new_chapter.py`) has `## Builds on` naming the **syllabus row** and the **previous chapter's folder**, what comes back, and the one new idea; the course folder has `syllabus.md`; read.pdf reuses at least 25% of the previous read.pdf's words | FAIL otherwise |
+
+`\readmode` also shrinks the task badges, the writing lines and the row gaps, so a page holds the theme table, the concept
+illustration, about 15 example rows and a worked example of every task type. A lesson that needs more than 2 pages is
+carrying too many ideas: cut the idea, not the type size.
 
 ## The same design on read pages AND exercise pages
 

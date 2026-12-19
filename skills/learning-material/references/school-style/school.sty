@@ -17,6 +17,7 @@
 \RequirePackage{xcolor}
 \RequirePackage{etoolbox}
 \RequirePackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta}
 \RequirePackage{graphicx}
 \RequirePackage{fancyhdr}
 \RequirePackage{array}
@@ -102,9 +103,11 @@
 \newcommand{\themerows}{}
 \newcommand{\themesent}[2]{\gappto\themerows{\themerow@do{#1}{#2}}}
 \newcommand{\themecell}[2]{\stepcounter{themec}%
-  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\csuse{rolen@\arabic{themec}}}{\fontsize{15}{21}\selectfont #2}}}
+  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\csuse{rolen@\arabic{themec}}}{\theme@cell #2}}}
 \newcommand{\themecell@en}[1]{\themecell{en}{#1}}
 \newcommand{\themecell@de}[1]{\themecell{de}{#1}}
+\newcommand{\theme@cell}{\fontsize{15}{21}\selectfont}
+\newcommand{\theme@title}{\fontsize{17}{22}\selectfont\bfseries}
 \newcommand{\themerule}{\par\vskip 1.5mm{\color{guide}\hrule height 0.4pt}\vskip 1.5mm}
 \newcommand{\themerow@do}[2]{\noindent\setcounter{themec}{0}\forcsvlist{\themecell@en}{#1}\hspace{3mm}%
   \setcounter{themec}{0}\forcsvlist{\themecell@de}{#2}\themerule}
@@ -116,7 +119,7 @@
   \rolelog{TABLE}%
   \noindent\makebox[97mm][l]{\fontsize{9}{11}\selectfont\bfseries\color{soft}THEME}\hspace{3mm}\makebox[74mm][l]{\fontsize{9}{11}\selectfont\bfseries\color{soft}THEMA}\par
   \vskip 1mm
-  \noindent\makebox[97mm][l]{\fontsize{17}{22}\selectfont\bfseries\themetitle@en}\hspace{3mm}\makebox[74mm][l]{\fontsize{17}{22}\selectfont\bfseries\themetitle@de}\par
+  \noindent\makebox[97mm][l]{\theme@title\themetitle@en}\hspace{3mm}\makebox[74mm][l]{\theme@title\themetitle@de}\par
   \vskip 2mm
   \noindent\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@en\expandafter}\expandafter{\roleorder}\hspace{3mm}\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@de\expandafter}\expandafter{\roleorder}\themerule
   \themerows\par}
@@ -158,7 +161,9 @@
 % BUILDING BLOCKS
 % ===================================================================================
 % a picture: ONE picture per item (two only when the task is counting); never twice on a page.
-\newcommand{\pic}[2]{\rolelog{PIC #1}\raisebox{-0.34\height}[0.5\height][0.5\height]{\includegraphics[height=#2mm]{#1.png}}}
+\newcommand{\pic}[2]{\rolelog{PIC #1 #2}\raisebox{-0.34\height}[0.5\height][0.5\height]{\includegraphics[height=#2mm]{#1.png}}}
+% a picture inside a concept illustration (bigger than a row picture; logged apart so the small-picture gate does not count it)
+\newcommand{\cpic}[2]{\rolelog{CPIC #1 #2}\includegraphics[height=#2mm]{#1.png}}
 % a row of three columns: picture | English | German   (rows environment; \row ends the row)
 \newenvironment{rows}{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{73mm}@{\hspace{3mm}}>{\raggedright\arraybackslash}p{74mm}@{}}}{\end{tabular}\par}
 \newcommand{\row}[4]{\num{#1}\ \pic{#2}{17} & {\sent #3} & {\sent #4} \\[6.5mm]}
@@ -195,5 +200,41 @@
 % the big example sentence of a chapter, with its picture between the two languages
 \newcommand{\herorow}[3]{\noindent\begin{tabular}{@{}>{\raggedleft\arraybackslash}p{70mm}@{\hspace{2mm}}>{\centering\arraybackslash}p{34mm}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{70mm}@{}}
   {\hero #1} & \pic{#2}{32} & {\hero #3} \\\end{tabular}\par}
+
+% ===================================================================================
+% LEARNING PAGES ARE SQUEEZED (read.pdf = exactly 2 pages): \readmode in read.tex makes the type and the pictures small,
+% so the page holds the theme table, a hand-drawn concept illustration, many example rows and a worked example of every task.
+% exercises.pdf keeps the normal sizes (writing needs room) but at most 4 pages. scripts/check_chapter.py gates all of it.
+% ===================================================================================
+\newcommand{\readmode}{%
+ \renewcommand{\sent}{\fontsize{12.5}{16}\selectfont}%
+ \renewcommand{\instr}{\fontsize{11}{14}\selectfont\bfseries}%
+ \renewcommand{\hintt}{\fontsize{9.5}{12}\selectfont\color{soft}}%
+ \renewcommand{\theme@cell}{\fontsize{12}{15}\selectfont}%
+ \renewcommand{\theme@title}{\fontsize{14}{18}\selectfont\bfseries}%
+ \renewcommand{\themerule}{\par\vskip 0.8mm{\color{guide}\hrule height 0.4pt}\vskip 0.8mm}%
+ \renewcommand{\row}[4]{\num{##1}\ \pic{##2}{10} & {\sent ##3} & {\sent ##4} \\[2.2mm]}%
+ \renewcommand{\srow}[4]{\num{##1}\ \pic{##2}{8.5} & {\fontsize{12}{15}\selectfont ##3} & {\fontsize{12}{15}\selectfont ##4} \\[-2.6mm]}%
+ \renewcommand{\rowt}[4]{\num{##1}\ \pic{##2}{10} & {\sent ##3} & {\sent ##4} \\[0.5mm]}%
+ \renewcommand{\rowline}[2]{ & {\sent ##1} & {\sent ##2} \\[2.2mm]}%
+ \renewcommand{\wla}[2]{\tikz[baseline=0pt]{\draw[guide,line width=0.8pt](0,-0.6mm)--(##1,-0.6mm);\draw[guide,dotted,line width=0.7pt](0,4.6mm)--(##1,4.6mm);\node[anchor=south west,inner sep=0.3mm,xshift=0.5mm,font=\sent]at(0,-0.6mm){##2};}}%
+ \renewcommand{\task}[3]{\noindent\makebox[100mm][l]{\tikz[baseline=(b.base)]\node[circle,fill=ink,text=white,inner sep=0pt,minimum size=5.5mm,font=\fontsize{10}{11}\selectfont\bfseries](b){##1};\ {\instr ##2}}{\instr ##3}\par}}
+
+% a hand-drawn concept illustration: who --verb--> rest as pictures joined by wobbly arrows, with the words in role colours
+% under them (English, then German). \concept{pic-left}{pic-middle or none}{pic-right}{EN left}{EN middle}{EN right}{DE left}{DE middle}{DE right}
+\newcommand{\conceptarrow}[2]{\draw[ink,line width=0.9pt,-{Stealth[length=2mm]},decorate,decoration={random steps,segment length=2.2mm,amplitude=0.3mm}] (#1,0) -- (#2,0);}
+\newcommand{\concept}[9]{%
+ \rolelog{CONCEPT}%
+ \par\noindent\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[inner sep=0] at (28,0) {\cpic{#1}{15}};
+  \node[inner sep=0] at (152,0) {\cpic{#3}{15}};
+  \ifstrequal{#2}{none}{\conceptarrow{44}{136}}{\node[inner sep=0] at (90,0) {\cpic{#2}{15}};\conceptarrow{44}{74}\conceptarrow{106}{136}}%
+  \node[anchor=north,font=\fontsize{12}{14}\selectfont] at (28,-9) {#4};
+  \node[anchor=north,font=\fontsize{12}{14}\selectfont] at (90,-9) {#5};
+  \node[anchor=north,font=\fontsize{12}{14}\selectfont] at (152,-9) {#6};
+  \node[anchor=north,font=\fontsize{10.5}{12}\selectfont] at (28,-15) {#7};
+  \node[anchor=north,font=\fontsize{10.5}{12}\selectfont] at (90,-15) {#8};
+  \node[anchor=north,font=\fontsize{10.5}{12}\selectfont] at (152,-15) {#9};
+ \end{tikzpicture}\par}
 
 \endinput

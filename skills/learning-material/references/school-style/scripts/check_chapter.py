@@ -8,7 +8,13 @@ FAIL (exit 1) when:
   - a chapter file uses colour directly (\\color, \\textcolor, \\colorbox, \\definecolor ...): all colour goes through roles
   - read.tex or exercises.tex does not load ../school/school and \\input{theme} (colours must come from ONE theme.tex)
   - read.tex or exercises.tex lacks \\documentkind{..}{..} (big heading = what the document is: Learning / Exercises), or both say the same
-  - a PDF is not A4, or has an odd number of pages, or does not use Lexend
+  - a PDF is not A4, or does not use Lexend
+  - PAGE BUDGET: read.pdf is not exactly 2 pages, or exercises.pdf is not 2 or 4 pages (squeeze: small type, small pictures)
+  - SMALL: read.pdf has body type over 14 pt, or a row picture over 11 mm
+  - HAND-DRAWN CONCEPT: read.pdf has no \\concept{..} illustration that explains the idea with pictures and wobbly arrows
+  - BUILDS ON: no syllabus.md in the course folder; the chapter guide chNN-slug.md is missing, still has TEMPLATE-CONTENT, or has no
+    "## Builds on" section that names the syllabus row and the previous chapter's folder; read.pdf reuses less than 25% of the
+    previous chapter's words (each lesson builds on the one before)
   - theme.tex lacks a grammar-name \\rolelabel per role, or has fewer than 4 \\themesent rows
   - read.pdf has no theme table on page 1, or exercises.pdf has no colour key on page 1
   - a role enabled in theme.tex is never used in the sentences of read.pdf or of exercises.pdf
@@ -18,6 +24,9 @@ FAIL (exit 1) when:
 WARN: Overfull \\hbox over 3 pt (text wider than its column), missing chapter guide.
 """
 import os, re, subprocess, sys, glob
+
+READ_PAGES, EX_MAX = 2, 4
+TEXT_MAX_PT, PIC_MAX_MM = 14.5, 11
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -72,7 +81,8 @@ def main():
         info = subprocess.run(['pdfinfo', f], capture_output=True, text=True).stdout
         pages = int(re.search(r'Pages:\s+(\d+)', info).group(1))
         size = re.search(r'Page size:\s+([\d.]+) x ([\d.]+)', info)
-        if pages % 2: fail('%s.pdf has %d pages (must be even)' % (n, pages))
+        if n == 'read' and pages != READ_PAGES: fail('read.pdf has %d pages: the learning material must be exactly %d (squeeze: \\readmode, small type, small pictures)' % (pages, READ_PAGES))
+        if n == 'exercises' and (pages > EX_MAX or pages % 2): fail('exercises.pdf has %d pages: at most %d, and even (2 or 4)' % (pages, EX_MAX))
         if not (abs(float(size.group(1)) - 595.28) < 1 and abs(float(size.group(2)) - 841.89) < 1): fail('%s.pdf is not A4' % n)
         if 'Lexend' not in subprocess.run(['pdffonts', f], capture_output=True, text=True).stdout: fail('%s.pdf does not use Lexend' % n)
         pdfs[n] = pages
@@ -100,15 +110,49 @@ def main():
     # ---- pictures ----
     pics = os.path.join(os.path.dirname(ch), 'school', 'pics')
     seen = {'read': set(), 'exercises': set()}
+    bigpics = set()
     for n in ('read', 'exercises'):
         per = {}
         for l in log[n]:
-            if l[0] == 'PIC' and len(l) >= 3:
-                key = (l[1], l[2]); per[key] = per.get(key, 0) + 1; seen[n].add(l[1])
+            if l[0] in ('PIC', 'CPIC') and len(l) >= 4:
+                key = (l[1], l[-1]); per[key] = per.get(key, 0) + 1; seen[n].add(l[1])
+                if n == 'read' and l[0] == 'PIC' and float(l[2]) > PIC_MAX_MM: bigpics.add('%s %s mm' % (l[1], l[2]))
                 if not os.path.exists(os.path.join(pics, l[1] + '.png')): fail('picture %s.png is not in school/pics' % l[1])
         for (name, page), c in per.items():
             if c > 1: fail('%s.pdf: picture "%s" is used %d times on page %s (one picture per item, never repeated on a page)' % (n, name, c, page))
+    if bigpics: fail('read.pdf: row pictures over %d mm (%s): small pictures only, use \\readmode' % (PIC_MAX_MM, ', '.join(sorted(bigpics))))
     for name in sorted(seen['exercises'] - seen['read']): fail('exercises.pdf shows picture "%s" that read.pdf never showed' % name)
+
+    # ---- squeezed learning page: small type, a hand-drawn concept illustration ----
+    if not any(l[0] == 'CONCEPT' for l in log['read']): fail('read.pdf has no \\concept{..} illustration: draw the idea (pictures joined by hand-drawn arrows), do not only list sentences')
+    if os.path.exists(os.path.join(ch, 'read.pdf')):
+        bb = subprocess.run(['pdftotext', '-bbox', os.path.join(ch, 'read.pdf'), '-'], capture_output=True, text=True).stdout
+        big = [(float(h) / 1.245) for y0, h in ((m.group(1), float(m.group(2)) - float(m.group(1))) for m in re.finditer(r'yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)"', bb)) if float(y0) > 88 and h / 1.245 > TEXT_MAX_PT]
+        if big: fail('read.pdf has body type of about %.0f pt (at most %.0f pt): use \\readmode and small sizes' % (max(big), TEXT_MAX_PT))
+
+    # ---- builds on the syllabus and on the previous chapter ----
+    course = os.path.dirname(ch); name = os.path.basename(ch)
+    if not os.path.exists(os.path.join(course, 'syllabus.md')): fail('no syllabus.md in the course folder: every lesson is built on the syllabus')
+    gf = os.path.join(ch, name + '.md')
+    mnum = re.match(r'ch(\d+)-', name)
+    if not os.path.exists(gf): fail('no chapter guide %s.md (it holds "Builds on" and the coverage table)' % name)
+    else:
+        g = open(gf, encoding='utf-8').read()
+        if 'TEMPLATE-CONTENT' in g: fail('%s.md still has the TEMPLATE-CONTENT line' % name)
+        mb = re.search(r'^##\s+Builds on\s*$(.*?)(?=^##\s|\Z)', g, re.S | re.M)
+        if not mb: fail('%s.md has no "## Builds on" section (which syllabus row, which earlier chapter)' % name)
+        else:
+            sec = mb.group(1).lower()
+            if 'syllabus' not in sec: fail('%s.md "Builds on" does not name the syllabus row this lesson comes from' % name)
+            if mnum and int(mnum.group(1)) > 1:
+                prev = sorted(d for d in os.listdir(course) if d.startswith('ch%02d-' % (int(mnum.group(1)) - 1)))
+                if prev and prev[0].lower() not in sec: fail('%s.md "Builds on" does not name the previous chapter (%s) and what is carried over from it' % (name, prev[0]))
+                if prev and os.path.exists(os.path.join(course, prev[0], 'read.pdf')) and os.path.exists(os.path.join(ch, 'read.pdf')):
+                    def vocab(path):
+                        t = subprocess.run(['pdftotext', path, '-'], capture_output=True, text=True).stdout
+                        return set(w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", t))
+                    pv, cv = vocab(os.path.join(course, prev[0], 'read.pdf')) - {'learning', 'lernen', 'examples', 'beispiele', 'how', 'der', 'die', 'das', 'und'}, vocab(os.path.join(ch, 'read.pdf'))
+                    if pv and len(pv & cv) / len(pv) < 0.25: fail('read.pdf reuses only %d%% of the words of %s (at least 25%%: each lesson builds on the one before; bring its sentences back)' % (100 * len(pv & cv) // len(pv), prev[0]))
 
     # ---- words: exercises only from read ----
     def words(n):
@@ -120,7 +164,6 @@ def main():
         if os.path.exists(af): allow |= set(open(af, encoding='utf-8').read().lower().split())
         missing = sorted(words('exercises') - words('read') - allow)
         if missing: fail('exercises.pdf has words read.pdf does not show (THE RULE): %s' % ', '.join(missing))
-    if not glob.glob(os.path.join(ch, '*.md')): warn('no chapter guide (chNN-slug.md) with the coverage table yet')
 
     for w in warns: print('WARN ', w)
     for f in fails: print('FAIL ', f)

@@ -7,8 +7,8 @@ usage: new_chapter.py <course-dir> <chNN-slug> --num N --en "I like …" --de "I
 - Copies school.sty, fonts/ and any missing pictures from this skill into <course-dir>/school/
   (school.sty and fonts are refreshed every time, so a style fix reaches the whole course;
   pictures are only added, never overwritten).
-- Creates <course-dir>/<chNN-slug>/ with theme.tex, read.tex and exercises.tex from templates/.
-  Every template starts with a TEMPLATE-CONTENT line: replace the example content and delete it;
+- Creates <course-dir>/<chNN-slug>/ with theme.tex, read.tex, exercises.tex and the guide chNN-slug.md ("Builds on" + coverage table) from templates/.
+  Every template starts with a TEMPLATE-CONTENT line: replace the example content and delete it (also in the guide);
   scripts/check_chapter.py fails while one is left.
 """
 import argparse, os, shutil, sys
@@ -42,6 +42,9 @@ def main():
         s = open(os.path.join(HERE, 'templates', t), encoding='utf-8').read()
         s = s.replace('@NUM@', a.num).replace('@TITLE_EN@', a.en).replace('@TITLE_DE@', a.de)
         open(os.path.join(ch, t), 'w', encoding='utf-8').write(s)
-    print('school/ refreshed (+%d pictures); chapter files in %s' % (added, ch))
+    g = open(os.path.join(HERE, 'templates', 'chapter-guide.md'), encoding='utf-8').read()
+    g = g.replace('@NUM@', a.num).replace('@TITLE_EN@', a.en)
+    open(os.path.join(ch, a.chapter + '.md'), 'w', encoding='utf-8').write(g)
+    print('school/ refreshed (+%d pictures); chapter files in %s (theme.tex, read.tex, exercises.tex, %s.md)' % (added, ch, a.chapter))
 
 main()

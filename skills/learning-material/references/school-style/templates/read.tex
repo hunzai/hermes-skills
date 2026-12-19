@@ -1,0 +1,76 @@
+% TEMPLATE-CONTENT: replace the example content, then delete this line.
+\documentclass[12pt,a4paper]{article}
+\usepackage{../school/school}
+\input{theme}
+\chapterhead{@NUM@}{@TITLE_EN@}{@TITLE_DE@}
+\begin{document}
+
+% ===== page 1: the theme table first (grammar names as columns), then small example sentences with pictures =====
+\sectionis{Read}{Lesen}
+\themetable
+
+\vspace{4mm}
+\hint{Read aloud. Cover it. Say it again.}{Laut lesen. Zudecken. Nochmal sagen.}
+\vspace{3mm}
+\begin{rows}
+\srow{1}{book}{\W{I} \V{like} \R{books}.}{\W{Ich} \V{mag} \R{Bücher}.}
+\srow{2}{star}{\W{You} \V{like} \R{stars}.}{\W{Du} \V{magst} \R{Sterne}.}
+\srow{3}{chocolate}{\W{He} \V{likes} \R{chocolate}.}{\W{Er} \V{mag} \R{Schokolade}.}
+\srow{4}{banana}{\W{She} \V{likes} \R{bananas}.}{\W{Sie} \V{mag} \R{Bananen}.}
+\srow{5}{plane}{\W{We} \V{like} \R{planes}.}{\W{Wir} \V{mögen} \R{Flugzeuge}.}
+\srow{6}{football}{\W{They} \V{like} \R{football}.}{\W{Sie} \V{mögen} \R{Fußball}.}
+\srow{7}{cookie}{\W{I} \V{like} \R{cookies}.}{\W{Ich} \V{mag} \R{Kekse}.}
+\srow{8}{cloud}{\W{You} \V{like} \R{clouds}.}{\W{Du} \V{magst} \R{Wolken}.}
+\end{rows}
+\newpage
+
+% ===== page 2: more small example sentences (about 20 words for the frame in the whole chapter) =====
+\sectionis{Read}{Lesen}
+\begin{rows}
+\srow{9}{apple}{\W{I} \V{like} \R{apples}.}{\W{Ich} \V{mag} \R{Äpfel}.}
+\srow{10}{dog}{\W{You} \V{like} \R{dogs}.}{\W{Du} \V{magst} \R{Hunde}.}
+\srow{11}{cat}{\W{He} \V{likes} \R{cats}.}{\W{Er} \V{mag} \R{Katzen}.}
+\srow{12}{pizza}{\W{She} \V{likes} \R{pizza}.}{\W{Sie} \V{mag} \R{Pizza}.}
+\srow{13}{music}{\W{We} \V{like} \R{music}.}{\W{Wir} \V{mögen} \R{Musik}.}
+\srow{14}{planet}{\W{They} \V{like} \R{planets}.}{\W{Sie} \V{mögen} \R{Planeten}.}
+\end{rows}
+\newpage
+
+% ===== pages 3-4: how to do the exercises: ONE worked example of EVERY exercise type, answer filled in =====
+\sectionis{How to do it}{So geht es}
+\hint{The answer is on the line.}{Die Antwort steht auf der Linie.}
+
+\vspace{4mm}
+\task{A}{Finish the sentence.}{Schreib den Satz zu Ende.}
+\vspace{3mm}
+\begin{rows}
+\row{}{apple}{\W{I} \V{like} \wla{34mm}{\R{apples}}.}{\W{Ich} \V{mag} \wla{34mm}{\R{Äpfel}}.}
+\end{rows}
+
+\vspace{2mm}
+\task{B}{Write the verb.}{Schreib das Verb.}
+\hint{like \ \ likes}{mag \ \ magst \ \ mögen}
+\vspace{3mm}
+\begin{rows}
+\row{}{pizza}{\W{She} \wla{17mm}{\V{likes}} \R{pizza}.}{\W{Sie} \wla{17mm}{\V{mag}} \R{Pizza}.}
+\end{rows}
+
+\newpage
+\sectionis{How to do it}{So geht es}
+\task{C}{Write the whole sentence.}{Schreib den ganzen Satz.}
+\vspace{3mm}
+\begin{rows}
+\row{}{dog}{\Wb{He}}{\Wb{er}}
+\rowline{\wla{70mm}{\W{He} \V{likes} \R{dogs}.}}{\wla{70mm}{\W{Er} \V{mag} \R{Hunde}.}}
+\rowline{\guidea{who}{verb}{rest}{He}{likes}{dogs}}{\guidea{wer}{Verb}{Rest}{Er}{mag}{Hunde}}
+\end{rows}
+
+\vspace{2mm}
+\task{D}{Answer with a full sentence.}{Antworte im ganzen Satz.}
+\vspace{3mm}
+\begin{rows}
+\row{}{football}{{\bfseries What do you like?}}{{\bfseries Was magst du?}}
+\rowline{\wla{70mm}{\W{I} \V{like} \R{football}.}}{\wla{70mm}{\W{Ich} \V{mag} \R{Fußball}.}}
+\end{rows}
+
+\end{document}

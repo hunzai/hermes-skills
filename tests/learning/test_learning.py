@@ -1,4 +1,4 @@
-"""factcheck.py gate, and the practice-sheet template compiles to 4 A4 pages."""
+"""factcheck.py gate, the practice-sheet template compiles to 4 A4 pages, and the school-style chapter template passes its check."""
 import json
 import shutil
 import subprocess
@@ -85,6 +85,47 @@ class Template(unittest.TestCase):
 
     def test_science_sheet_is_six_a4_pages_without_images(self):
         self.assertEqual(self.pages("science-practice"), 6)
+
+
+@unittest.skipUnless(shutil.which("tectonic") and shutil.which("pdfinfo") and shutil.which("pdftotext"), "needs tectonic + poppler")
+class SchoolStyle(unittest.TestCase):
+    STYLE = SKILL / "references" / "school-style" / "scripts"
+
+    def run_script(self, *args):
+        return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True)
+
+    def test_new_chapter_then_check(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            made = self.run_script(self.STYLE / "new_chapter.py", work, "ch01-test", "--num", "1", "--en", "Test", "--de", "Test")
+            self.assertEqual(made.returncode, 0, made.stderr)
+            ch = work / "ch01-test"
+            # the untouched template must FAIL (TEMPLATE-CONTENT left), the cleaned one must PASS
+            self.assertNotEqual(self.run_script(self.STYLE / "check_chapter.py", ch).returncode, 0)
+            for f in ("theme", "read", "exercises"):
+                p = ch / f"{f}.tex"
+                p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
+            ok = self.run_script(self.STYLE / "check_chapter.py", ch)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            self.assertIn("PASS", ok.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def test_raw_colour_is_refused(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            self.run_script(self.STYLE / "new_chapter.py", work, "ch01-test", "--num", "1", "--en", "T", "--de", "T")
+            ch = work / "ch01-test"
+            for f in ("theme", "read", "exercises"):
+                p = ch / f"{f}.tex"
+                p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
+            r = ch / "read.tex"
+            r.write_text(r.read_text().replace("\\begin{rows}", "\\textcolor{red}{x}\\begin{rows}", 1))
+            bad = self.run_script(self.STYLE / "check_chapter.py", ch)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("FAIL", bad.stdout)
+        finally:
+            shutil.rmtree(work)
 
 
 if __name__ == "__main__":

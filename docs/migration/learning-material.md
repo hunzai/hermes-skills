@@ -42,6 +42,16 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - Exercise art: the course folder's one-off `trim.py`/`crop.py` became `illustrator/scripts/art_tools.py`
   (`trim`, `crop`, `style-ref`), tested.
 
+## Added for the school style (1.2.0)
+
+- `references/school-style/`: the fixed learner-facing look (`school.sty`, Lexend + licence, 33 pictures and their drawing
+  source, chapter templates, `new_chapter.py`, `check_chapter.py`, `cut_pictures.py`). SKILL.md Procedure 7b.
+- G8 gains a script half: `check_chapter.py` fails raw colour, a missing theme table or colour key, unused roles, repeated or
+  missing pictures, odd page counts, not-A4 and exercise words that `read.pdf` never shows (G9 and THE RULE); looking at every
+  page stays an instruction.
+- Learner details removed: the source's parent quotes, course names and dated corrections are not carried over; the
+  corrections rule is the existing "Corrections update the skill" (general rules only).
+
 ## Not carried over yet
 
 - content-studio's film stage, packaging and its `content` CLI state machine (needs motion-studio).

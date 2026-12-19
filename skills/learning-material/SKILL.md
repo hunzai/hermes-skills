@@ -11,7 +11,7 @@ description: >
   a course, syllabus, workbook, worksheet, exercises or practice sheet for a
   chapter, "material for day N", "the next chapter", exam practice, or says
   "continue the course" for anything under learning/.
-version: 1.1.0
+version: 1.2.0
 author: hunzai
 license: MIT
 platforms: [linux, macos]
@@ -76,6 +76,14 @@ A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
    `templates/science-practice.tex` (science: picture pages, teaching pages, school-style test);
    only for the chapters the user names. Art: `illustrator` renders it (one shared style reference via
    its `art_tools.py style-ref`), `art_tools.py trim`/`crop` prepare it for the page.
+7b. **School style (a chapter's `read.pdf` + `exercises.pdf` for a child)** — one fixed, tested look: Lexend, no boxes round text,
+   one picture per item, a theme table on page 1 and one colour per grammar role in both PDFs. Read
+   `references/school-style/school-style.md`, then
+   `python3 ${HERMES_SKILL_DIR}/references/school-style/scripts/new_chapter.py <course-dir> chNN-<slug> --num N --en "<title>" --de "<title>"`
+   (refreshes `<course-dir>/school/`, creates `theme.tex`, `read.tex`, `exercises.tex`). Write `read.tex` first (one worked
+   example of every task), then the coverage table, then `exercises.tex` only from it; delete the `TEMPLATE-CONTENT` lines and run
+   `python3 ${HERMES_SKILL_DIR}/references/school-style/scripts/check_chapter.py <course-dir>/chNN-<slug>` until it prints PASS.
+   Then G8: look at every page.
 8. **After each lesson** — record the feedback in `PROGRESS.md` (`feedback in`) and decide in one
    line: repeat, go on, or change the plan.
 
@@ -88,7 +96,7 @@ A course lives in `learning/<course>/`: `COURSE.md` (rules that never change),
 - **G5 never self-approve** — statuses go `planned → built → approved → used → feedback in`; only the user moves anything to `approved`.
 - **G6 spend gate** — before any image, video or voice: show every prompt or script and the count, wait for a yes. Missing key → stop and say so; build without pictures only if the user agrees.
 - **G7 privacy** — no name, school, photo or diagnosis of the learner in anything sent to an outside service (prompts, messages, voice). Describe, never identify.
-- **G8 look at every page** — render each PDF page to PNG and read it: fits the page, picture shows what the text asks, no wrong text inside pictures, right language on each page.
+- **G8 look at every page** — (the school-style check proves the rules; only looking proves the page) render each PDF page to PNG and read it: fits the page, picture shows what the text asks, no wrong text inside pictures, right language on each page.
 - **G9 A4 and page count** — `pdfinfo` shows the planned page count and A4 (595.28 x 841.89 pts) on every page.
 - **G10 sample first** — for a new sheet format, build one sample, show it, and build the set only after a yes.
 - **G11 named chapters only** — "create the exercises" is not a request for every chapter; ask which.

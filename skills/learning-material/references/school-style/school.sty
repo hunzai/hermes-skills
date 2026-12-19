@@ -1,0 +1,193 @@
+% school.sty -- the locked "school book" look for all kid-facing learning material.
+% One fixed look (Lexend, no boxes round text, one picture per item). Do not restyle per chapter.
+%
+% Lives in learning/<course>/school/ (copied there by scripts/new_chapter.py); a chapter folder
+% learning/<course>/chNN-slug/ uses:   \usepackage{../school/school}
+% Build with:  tectonic -X compile read.tex   (XeTeX; fonts are loaded from ../school/fonts/)
+%
+% ONE SOURCE OF COLOUR.  All colour in the text comes from ROLES (who, verb, rest, ...).
+%   - theme.tex of the chapter enables the roles of this chapter and describes them for the table.
+%   - read.tex AND exercises.tex \input{theme} -> both use the same roles, the same colours.
+%   - \role{key}{text} stops the build if the role is not enabled in theme.tex.
+%   - never write \color / \textcolor / \colorbox in a chapter (scripts/check_chapter.py fails it).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{school}[2026/12/19 school-book style]
+
+\RequirePackage{fontspec}
+\RequirePackage{xcolor}
+\RequirePackage{etoolbox}
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\RequirePackage{fancyhdr}
+\RequirePackage{array}
+\RequirePackage{colortbl}
+\RequirePackage{lastpage}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[left=15mm,right=15mm,top=40mm,bottom=17mm,headheight=10mm,headsep=0mm,footskip=9mm]{geometry}
+
+\setmainfont{Lexend-400.ttf}[Path=../school/fonts/,BoldFont=Lexend-700.ttf,ItalicFont=Lexend-400.ttf,BoldItalicFont=Lexend-700.ttf]
+\graphicspath{{../school/pics/}}
+
+% ---- neutrals (not roles) ----
+\definecolor{ink}{HTML}{26323A}
+\definecolor{soft}{HTML}{7A8791}
+\definecolor{guide}{HTML}{B9C4CB}
+\color{ink}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+
+% ---- sizes (Lexend is wide: these are the sizes that fit one German line) ----
+\newcommand{\hero}{\fontsize{23}{30}\selectfont}
+\newcommand{\sent}{\fontsize{18.5}{25}\selectfont}
+\newcommand{\bigline}{\fontsize{25}{32}\selectfont}
+\newcommand{\instr}{\fontsize{14}{18}\selectfont\bfseries}
+\newcommand{\hintt}{\fontsize{11}{14}\selectfont\color{soft}}
+\newcommand{\num}[1]{{\fontsize{11}{12}\selectfont\color{soft}#1}}
+\newcounter{item}\newcommand{\nn}{\stepcounter{item}\arabic{item}}  % automatic item numbers: \row{\nn}{pic}{EN}{DE}
+
+% ===================================================================================
+% ROLES: key, hex colour, English label, German label.  Fixed for the whole book.
+% ===================================================================================
+\newcommand{\defrole}[4]{%
+  \definecolor{role-#1}{HTML}{#2}\csdef{role@en@#1}{#3}\csdef{role@de@#1}{#4}}
+\defrole{who}{2F6DB5}{who}{wer}               % blue   (chapter 1)
+\defrole{verb}{B8423A}{verb}{Verb}            % red    (chapter 1) -- red is ONLY the verb
+\defrole{rest}{5A6670}{rest}{Rest}            % grey   (chapter 1)
+\defrole{verb2}{7A1F1F}{verb 2}{Verb 2}       % dark red (level 3, German verb at the end)
+\defrole{when}{2E9E6B}{when}{wann}            % green  (level 5)
+\defrole{where}{B8860B}{where}{wo}            % gold   (level 5; pure yellow cannot be read on white)
+\defrole{adj}{7B4FA0}{adjective}{Adjektiv}    % purple (chapters about adjectives)
+\defrole{noun}{0E7C86}{noun}{Nomen}           % teal   (chapters about nouns)
+
+% ---- the roles log: <jobname>.roles is read by scripts/check_chapter.py ----
+\newwrite\schoolroles
+\AtBeginDocument{\immediate\openout\schoolroles=\jobname.roles }
+\newcommand{\rolelog}[1]{\protected@write\schoolroles{}{#1 \thepage}}
+
+\newcommand{\roleorder}{}
+\newcounter{rolen}
+\newcommand{\useroles}[1]{%
+  \renewcommand{\roleorder}{#1}\setcounter{rolen}{0}%
+  \forcsvlist{\enablerole}{#1}}
+\newcommand{\enablerole}[1]{\stepcounter{rolen}\csdef{role@on@#1}{1}\csdef{rolen@\arabic{rolen}}{#1}}
+\newcommand{\role}[2]{%
+  \ifcsdef{role@on@#1}{}{\PackageError{school}{Role '#1' is not enabled in theme.tex}%
+    {Add it to \string\useroles{...} in theme.tex so that the table, read.pdf and exercises.pdf all show it.}}%
+  \rolelog{ROLE #1}{\color{role-#1}#2}}
+\newcommand{\W}[1]{\role{who}{#1}}
+\newcommand{\V}[1]{\role{verb}{#1}}
+\newcommand{\R}[1]{\role{rest}{#1}}
+\newcommand{\Wb}[1]{\role{who}{\bfseries #1}}
+\newcommand{\Vb}[1]{\role{verb}{\bfseries #1}}
+\newcommand{\Rb}[1]{\role{rest}{\bfseries #1}}
+
+% ===================================================================================
+% THEME TABLE: the main learning theme of the chapter as a real grammar table, in the chapter's colours.
+%   Columns = the proper grammar names (pronoun, verb, noun, article, adjective ...), English | German;
+%   rows = example sentences cut into those columns. theme.tex:
+%     \themetitle{EN}{DE}
+%     \useroles{who,verb,rest}                      % colour roles, in column order (2 to 4)
+%     \rolelabel{who}{pronoun}{Pronomen}            % the grammar name shown for each role (EN, DE)
+%     \themewidths{22mm,24mm,51mm}{28mm,20mm,26mm}   % column widths, English block 97 mm, German block 74 mm
+%     \themesent{I,like,apples}{ich,mag,Äpfel}       % one row per example sentence (at least 4)
+% ===================================================================================
+\newcommand{\rolelabel}[3]{\csdef{role@en@#1}{#2}\csdef{role@de@#1}{#3}}
+\newcommand{\themetitle@en}{}\newcommand{\themetitle@de}{}
+\newcommand{\themetitle}[2]{\renewcommand{\themetitle@en}{#1}\renewcommand{\themetitle@de}{#2}}
+\newcounter{themec}
+% widths: stored per column; the table is lines of fixed-width boxes (no alignment tabs: robust and simple)
+\newcommand{\themewidths}[2]{\setcounter{themec}{0}\forcsvlist{\theme@sw@en}{#1}\setcounter{themec}{0}\forcsvlist{\theme@sw@de}{#2}}
+\newcommand{\theme@sw@en}[1]{\stepcounter{themec}\csdef{thw@en@\arabic{themec}}{#1}}
+\newcommand{\theme@sw@de}[1]{\stepcounter{themec}\csdef{thw@de@\arabic{themec}}{#1}}
+\AtBeginDocument{\ifcsdef{thw@en@1}{}{\themewidths{22mm,24mm,51mm}{28mm,20mm,26mm}}}
+\newcommand{\themerows}{}
+\newcommand{\themesent}[2]{\gappto\themerows{\themerow@do{#1}{#2}}}
+\newcommand{\themecell}[2]{\stepcounter{themec}%
+  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\csuse{rolen@\arabic{themec}}}{\fontsize{15}{21}\selectfont #2}}}
+\newcommand{\themecell@en}[1]{\themecell{en}{#1}}
+\newcommand{\themecell@de}[1]{\themecell{de}{#1}}
+\newcommand{\themerule}{\par\vskip 1.5mm{\color{guide}\hrule height 0.4pt}\vskip 1.5mm}
+\newcommand{\themerow@do}[2]{\noindent\setcounter{themec}{0}\forcsvlist{\themecell@en}{#1}\hspace{3mm}%
+  \setcounter{themec}{0}\forcsvlist{\themecell@de}{#2}\themerule}
+\newcommand{\themehead@cell}[2]{\stepcounter{themec}%
+  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\csuse{rolen@\arabic{themec}}}{\fontsize{12}{18}\selectfont\bfseries \csuse{role@#1@\csuse{rolen@\arabic{themec}}}}}}
+\newcommand{\themehead@en}[1]{\themehead@cell{en}{#1}}
+\newcommand{\themehead@de}[1]{\themehead@cell{de}{#1}}
+\newcommand{\themetable}{%
+  \rolelog{TABLE}%
+  \noindent\makebox[97mm][l]{\fontsize{9}{11}\selectfont\bfseries\color{soft}THEME}\hspace{3mm}\makebox[74mm][l]{\fontsize{9}{11}\selectfont\bfseries\color{soft}THEMA}\par
+  \vskip 1mm
+  \noindent\makebox[97mm][l]{\fontsize{17}{22}\selectfont\bfseries\themetitle@en}\hspace{3mm}\makebox[74mm][l]{\fontsize{17}{22}\selectfont\bfseries\themetitle@de}\par
+  \vskip 2mm
+  \noindent\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@en\expandafter}\expandafter{\roleorder}\hspace{3mm}\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@de\expandafter}\expandafter{\roleorder}\themerule
+  \themerows\par}
+% the same colours as one short line, for the top of the exercise pages
+\newcommand{\themekey@print}[1]{\role{#1}{\fontsize{12}{18}\selectfont\bfseries \csuse{role@en@#1}}\ \ }
+\newcommand{\themekey@printde}[1]{\role{#1}{\fontsize{12}{18}\selectfont\bfseries \csuse{role@de@#1}}\ \ }
+\newcommand{\themekey}{%
+  \rolelog{KEY}%
+  \noindent\makebox[100mm][l]{\hintt Colours:\ \ \expandafter\forcsvlist\expandafter{\expandafter\themekey@print\expandafter}\expandafter{\roleorder}}%
+  {\hintt Farben:\ \ \expandafter\forcsvlist\expandafter{\expandafter\themekey@printde\expandafter}\expandafter{\roleorder}}\par}
+
+% ===================================================================================
+% PAGE FRAME: header (number circle + title EN | DE + rule), footer page x / y
+% ===================================================================================
+\newcommand{\chnum}{}\newcommand{\chtitle@en}{}\newcommand{\chtitle@de}{}
+\newcommand{\chapterhead}[3]{\renewcommand{\chnum}{#1}\renewcommand{\chtitle@en}{#2}\renewcommand{\chtitle@de}{#3}}
+\newcommand{\pagetype@en}{}\newcommand{\pagetype@de}{}
+\newcommand{\sectionis}[2]{\renewcommand{\pagetype@en}{#1}\renewcommand{\pagetype@de}{#2}}
+\newcommand{\band}{%
+\begin{tikzpicture}[remember picture,overlay]
+ \node[circle,draw=ink,line width=1.6pt,minimum size=16mm,inner sep=0pt,text=ink,font=\fontsize{26}{26}\selectfont\bfseries] at ([xshift=23mm,yshift=-17mm]current page.north west) {\chnum};
+ \node[anchor=west,text=ink,font=\fontsize{31}{34}\selectfont\bfseries] at ([xshift=37mm,yshift=-15mm]current page.north west) {\chtitle@en};
+ \node[anchor=west,text=ink,font=\fontsize{31}{34}\selectfont\bfseries] at ([xshift=117mm,yshift=-15mm]current page.north west) {\chtitle@de};
+ \node[anchor=west,text=soft,font=\fontsize{12}{14}\selectfont] at ([xshift=37mm,yshift=-25mm]current page.north west) {\pagetype@en};
+ \node[anchor=west,text=soft,font=\fontsize{12}{14}\selectfont] at ([xshift=117mm,yshift=-25mm]current page.north west) {\pagetype@de};
+ \draw[ink,line width=0.8pt] ([xshift=15mm,yshift=-30mm]current page.north west) -- ([xshift=-15mm,yshift=-30mm]current page.north east);
+\end{tikzpicture}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{\band}
+\cfoot{{\fontsize{11}{13}\selectfont\color{soft}\thepage\ / \pageref{LastPage}}}
+
+% ===================================================================================
+% BUILDING BLOCKS
+% ===================================================================================
+% a picture: ONE picture per item (two only when the task is counting); never twice on a page.
+\newcommand{\pic}[2]{\rolelog{PIC #1}\raisebox{-0.34\height}[0.5\height][0.5\height]{\includegraphics[height=#2mm]{#1.png}}}
+% a row of three columns: picture | English | German   (rows environment; \row ends the row)
+\newenvironment{rows}{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{73mm}@{\hspace{3mm}}>{\raggedright\arraybackslash}p{74mm}@{}}}{\end{tabular}\par}
+\newcommand{\row}[4]{\num{#1}\ \pic{#2}{17} & {\sent #3} & {\sent #4} \\[6.5mm]}
+% compact example rows (smaller type, smaller pictures): many examples on one page
+\newcommand{\srow}[4]{\num{#1}\ \pic{#2}{13} & {\fontsize{14}{19}\selectfont #3} & {\fontsize{14}{19}\selectfont #4} \\[5.5mm]}
+\newcommand{\rowt}[4]{\num{#1}\ \pic{#2}{17} & {\sent #3} & {\sent #4} \\[1mm]}
+\newcommand{\rowline}[2]{ & {\sent #1} & {\sent #2} \\[6.5mm]}
+% writing lines: a dotted guide line above a solid base line; \wla puts a worked answer on the line
+\newcommand{\wl}[1]{\tikz[baseline=0pt]{\draw[guide,line width=0.8pt](0,-0.6mm)--(#1,-0.6mm);\draw[guide,dotted,line width=0.7pt](0,6.5mm)--(#1,6.5mm);}}
+\newcommand{\wla}[2]{\tikz[baseline=0pt]{\draw[guide,line width=0.8pt](0,-0.6mm)--(#1,-0.6mm);\draw[guide,dotted,line width=0.7pt](0,6.5mm)--(#1,6.5mm);\node[anchor=south west,inner sep=0.3mm,xshift=0.5mm,font=\sent]at(0,-0.6mm){#2};}}
+% three role-coloured writing lines with small labels (who | verb | rest); keys from the theme
+\newcommand{\guide}[3]{\tikz[baseline=0pt]{%
+ \draw[role-who,line width=2pt](0,-1mm)--(14mm,-1mm);\node[anchor=north west,font=\fontsize{9}{10}\selectfont,text=role-who] at (0,-1.6mm){#1};
+ \draw[role-verb,line width=2pt](17mm,-1mm)--(33mm,-1mm);\node[anchor=north west,font=\fontsize{9}{10}\selectfont,text=role-verb] at (17mm,-1.6mm){#2};
+ \draw[role-rest,line width=2pt](36mm,-1mm)--(70mm,-1mm);\node[anchor=north west,font=\fontsize{9}{10}\selectfont,text=role-rest] at (36mm,-1.6mm){#3};}}
+% the same three lines with the words written on them (worked examples in read.pdf)
+\newcommand{\guidea}[6]{\tikz[baseline=0pt]{%
+ \draw[role-who,line width=2pt](0,-1mm)--(14mm,-1mm);\node[anchor=north west,font=\fontsize{9}{10}\selectfont,text=role-who] at (0,-1.6mm){#1};
+ \draw[role-verb,line width=2pt](17mm,-1mm)--(33mm,-1mm);\node[anchor=north west,font=\fontsize{9}{10}\selectfont,text=role-verb] at (17mm,-1.6mm){#2};
+ \draw[role-rest,line width=2pt](36mm,-1mm)--(70mm,-1mm);\node[anchor=north west,font=\fontsize{9}{10}\selectfont,text=role-rest] at (36mm,-1.6mm){#3};
+ \node[anchor=south west,inner sep=0.3mm,xshift=0.5mm,font=\sent] at (0,-1mm){\W{#4}};
+ \node[anchor=south west,inner sep=0.3mm,xshift=0.5mm,font=\sent] at (17mm,-1mm){\V{#5}};
+ \node[anchor=south west,inner sep=0.3mm,xshift=0.5mm,font=\sent] at (36mm,-1mm){\R{#6}};}}
+% task heading: ink circle with the letter, English at the left, German starting at the German column
+\newcommand{\task}[3]{\noindent\makebox[100mm][l]{\tikz[baseline=(b.base)]\node[circle,fill=ink,text=white,inner sep=0pt,minimum size=7.5mm,font=\fontsize{13}{14}\selectfont\bfseries](b){#1};\ {\instr #2}}{\instr #3}\par}
+% a one-line hint in two languages
+\newcommand{\hint}[2]{\noindent\parbox[t]{97mm}{\raggedright\hintt #1}\hspace{3mm}\parbox[t]{74mm}{\raggedright\hintt #2}\par}
+% the REMEMBER strip: grey edge, no frame, no fill
+\newtcolorbox{merkebox}{enhanced,frame hidden,interior hidden,boxsep=0pt,left=5mm,right=0mm,top=1mm,bottom=1mm,borderline west={1.2mm}{0pt}{guide}}
+\newcommand{\merke}[2]{\begin{merkebox}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{82mm}@{\hspace{8mm}}>{\raggedright\arraybackslash}p{78mm}@{}}
+  {\fontsize{11}{13}\selectfont\bfseries\color{soft}REMEMBER} & {\fontsize{11}{13}\selectfont\bfseries\color{soft}MERKE DIR} \\[1mm]
+  {\fontsize{15}{20}\selectfont #1} & {\fontsize{15}{20}\selectfont #2} \\
+  \end{tabular}\end{merkebox}\par}
+% the big example sentence of a chapter, with its picture between the two languages
+\newcommand{\herorow}[3]{\noindent\begin{tabular}{@{}>{\raggedleft\arraybackslash}p{70mm}@{\hspace{2mm}}>{\centering\arraybackslash}p{34mm}@{\hspace{2mm}}>{\raggedright\arraybackslash}p{70mm}@{}}
+  {\hero #1} & \pic{#2}{32} & {\hero #3} \\\end{tabular}\par}
+
+\endinput

@@ -8,7 +8,7 @@ tested in CI.
 | Skill | What it does | Risk | Needs |
 |---|---|---|---|
 | [`jupiter-trading`](skills/jupiter-trading/SKILL.md) | Perps (long/short, TP/SL, limit) and spot swaps via the official `jup` CLI; scripted gate check before every write | funds | Node + npm, `WALLET_PATH` |
-| [`learning-material`](skills/learning-material/SKILL.md) | Runs a course: intake → research → syllabus → lesson packs and practice sets, fact-checked and tracked | spend | the three below |
+| [`learning-material`](skills/learning-material/SKILL.md) | Runs a course: intake → research → syllabus → lesson packs, practice sets and school-style read.pdf + exercises.pdf, fact-checked and tracked | spend | the three below |
 | [`web-research`](skills/web-research/SKILL.md) | Topic + sources → one sourced `research.md` | none | Hermes `web` toolset |
 | [`illustrator`](skills/illustrator/SKILL.md) | Document → colour-consistent prompts → Replicate images, pay-once | spend | `REPLICATE_API_TOKEN` |
 | [`publisher`](skills/publisher/SKILL.md) | Chaptered markdown → A4 book PDF; question list → worksheet | none | `pandoc`, `tectonic`, poppler |

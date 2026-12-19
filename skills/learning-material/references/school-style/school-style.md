@@ -1,0 +1,122 @@
+# School style — one fixed look for all learner-facing material
+
+**One look, fixed.** Every `read.pdf` and `exercises.pdf` for a child (language, maths, biology, any course) built in this
+style uses it as it is. A chapter never restyles it; fix the style once in `school.sty` and refresh the course. Old chapters
+keep the look they were built in until the adult asks for a rebuild.
+
+Why this look: boxed tiles, one font size everywhere and repeated pictures were tried and rejected; a school-book page (mixed type sizes, no frames, one picture per item, colour only for sentence parts, Lexend) reads cleanest for a young or easily overloaded reader.
+
+## The look (all of it is in `school.sty`; do not copy values into a chapter)
+
+| Part | Rule |
+|---|---|
+| Page | A4, margins 15 mm, header band 40 mm, footer `page / total` in grey |
+| Font | **Lexend** regular + bold (free, SIL OFL; files in `fonts/`, licence `fonts/OFL.txt`) |
+| Header | ink circle with the chapter number, title **English left, German right** (31 pt bold), small "what this page is" line under each, one ink rule. No coloured band |
+| Sizes (mixed on purpose) | hero sentence 23 pt · sentences 18.5 pt · big verb table 25 pt · instructions 14 pt bold · hints and numbers 11 pt grey |
+| Rows | picture 24 mm column · English 73 mm · German 74 mm, one pair per row (two-language courses; the macros take the two languages as two arguments). Examples: small rows `\srow` (14 pt, 13 mm picture); exercises and worked examples: `\row` (18.5 pt, 17 mm picture) |
+| No boxes round text | no tiles, no frames, no fills. Sentences are plain text; answer places are writing lines |
+| Writing line | solid base line + dotted guide line above it (`\wl{len}`); worked answers sit on the line (`\wla`) |
+| Rule text | no REMEMBER box; the theme table shows the rule. If a rule needs words, `\merke{EN}{DE}` (grey bar, no frame) is available but not the default |
+| Task badges | ink circle with A, B, C …; English instruction left, German instruction at the German column (`\task`) |
+| Colour | **only sentence parts and the chapter's theme roles** (below). Header, badges, bars, numbers are ink or grey |
+| Pictures | **one picture per item**, never repeated on a page; two copies only when the task is counting. A word keeps its picture from read.pdf to exercises.pdf (it is the hint). Pictures replace "Word: …" cue lines in exercises |
+
+## Colour = roles, one source (how the colours stay the same everywhere)
+
+Every chapter shows its main theme (verbs, adjectives …) as a table, in the same colours as
+in all the reading and all the exercises. This is enforced in four layers so it cannot drift:
+
+1. **Roles are defined once**, in `school.sty` (`\defrole{key}{hex}{EN}{DE}`): `who` blue, `verb` red, `rest` grey,
+   `verb2` dark red, `when` green, `where` gold, `adj` purple, `noun` teal. Red is only ever the verb. A course may keep its own colour code in its `COURSE.md`; change the roles once in
+   `school.sty`, never per chapter.
+2. **`theme.tex` per chapter** (`\themetitle`, `\useroles`, one `\themerow` per role) is `\input` by **both**
+   `read.tex` and `exercises.tex`. Text is coloured only with `\role{key}{text}` (`\W \V \R` for who / verb / rest).
+   A role that is not enabled in `theme.tex` stops the build.
+3. **The theme table (`\themetable`) is the first thing on read.pdf page 1**, built from the same `theme.tex` as a real
+   grammar table: the chapter's theme as the heading (EN | DE), the **proper grammar names as column headings** in
+   their colours (pronoun / Pronomen, verb / Verb, noun / Nomen, article / Artikel, adjective / Adjektiv …, set with
+   `\rolelabel`), and 4–6 example sentences cut into those columns (`\themesent`), English block left, German block
+   right. Under it: a one-line say-it hint and the small-type example sentences with pictures (`\srow`). There is no
+   REMEMBER box; the table is the rule. The exercises start with a
+   one-line colour key (`\themekey`) with the same grammar names.
+4. **`scripts/check_chapter.py`** fails the chapter when: a chapter file uses `\color`/`\textcolor`/`\colorbox`
+   directly; the table is not on read page 1; the key is not on exercises page 1; an enabled role is unused in
+   read or in exercises; exercises use a role read does not; a picture repeats on a page or is missing.
+
+Choosing roles for a chapter: use the fewest that carry the lesson (2–4); name them with the correct grammar term,
+not "who / rest" (who / when / where only when the chapter is about sentence questions). A grammar-theme chapter (verbs, adjectives,
+nouns …) gives that theme its role colour and shows **every** example of it in that colour, in both languages,
+in read and exercises. Do not colour anything else. Never use red for anything but the verb.
+
+## Building a chapter
+
+```
+python3 ${HERMES_SKILL_DIR}/references/school-style/scripts/new_chapter.py learning/<course> chNN-slug --num N --en "…" --de "…"
+```
+This refreshes `<course-dir>/school/` (`school.sty`, `fonts/`, pictures) and creates `chNN-slug/` with `theme.tex`,
+`read.tex`, `exercises.tex` from `templates/` (a complete, working 4 + 2 page example chapter, with
+the page pattern: p1 theme table + say-it hint + 8 small example rows, p2 more examples, p3–4 one
+worked example of **every** exercise type). Then, in this order (THE RULE):
+
+1. Write `theme.tex`. 2. Write `read.tex` (replace all example content; add pages in pairs; read.pdf is finished first).
+3. Write the coverage table in `chNN-slug.md`. 4. Write `exercises.tex` (pairs of pages, as many items as fit).
+5. Delete the `TEMPLATE-CONTENT` lines. 6. `python3 …/scripts/check_chapter.py <course-dir>/chNN-slug` until PASS.
+7. **Look at every page** (`pdftoppm -r 60 -png`): no wrapped sentence, no gap, picture matches the word, colours as the
+   table says. The check proves the rules; only looking proves the page. 8. Update `PROGRESS.md`.
+
+Allow-list: words that are allowed in exercises without being in read.pdf (page titles, say-it line) are built in;
+chapter specifics go in `chNN-slug/check-allow.txt`, one word per line, each justified in the guide.
+
+## Pictures
+
+- Library: `pics/*.png` (transparent, 384 × 384, sketch look: soft colour fill + hand-drawn ink outline). 33 now:
+  apple banana beach book cat chocolate cloud cookie dog dome face football gate mountain mountain_sleepy music piano pizza plane planet rocket snow speaker star suitcase tent ticket towel tower train water wave window.
+  **A full chapter needs a distinct picture per item (about 30-40): draw what is missing before writing the chapter.**
+- Source: `pictures/drawings.tsx` (each picture is a list of paths in a 200 × 200 box; `sketchPicture(i)`) and
+  `pictures/scene.tsx` (15 pictures per scene, `PAGE` constant). Free: the `motion-studio` skill's drawing engine, no
+  Replicate.
+- Add pictures: append to `PICTURES` in `drawings.tsx` → make a silent film once (any one-scene silent script, following the `motion-studio` skill) → put `drawings.tsx` in that folder and
+  `scene.tsx` into the scene folder (set `PAGE`) → `motion build <film> --scene 1` → `motion probe <film> --scene 1 --at 5`
+  → `python3 ${HERMES_SKILL_DIR}/references/school-style/scripts/cut_pictures.py <probes/at_005.00.png> pictures/drawings.tsx pics --page N --only name1,name2`
+  → copy the new PNGs to `pics/` here and run `new_chapter.py <course-dir>` to refresh the course.
+  Delete the try-out film afterwards (try-out runs are removed once the pictures are cut).
+- Look at every new picture on cream paper at 17 mm: clear silhouette, enough contrast (outline colour on white,
+  pale objects get an `edge`), no red unless the thing is red (red is the verb colour: avoid red-dominant
+  pictures where the colour code matters — pepperoni and tomato are brown/orange here).
+- No faces of real people, no names, no text inside pictures.
+
+## The same design on read pages AND exercise pages
+
+The approved page-1 design is not only for reading. It applies to every page of both PDFs:
+
+| Part | read.pdf | exercises.pdf |
+|---|---|---|
+| Theme | `\themetable` on page 1 (grammar names as columns, role colours) | `\themekey` on page 1 (same names, same colours) |
+| Sentences | small `\srow` rows (14 pt, 13 mm picture) for examples; `\row` (18.5 pt, 17 mm picture) for the worked examples | `\row` rows with the picture as the hint; no boxes |
+| Colour | `\W \V \R` only | `\W \V \R` on the printed parts of a sentence; the child's writing is plain ink on `\wl` lines |
+| Pictures | one per item; each exercise picture also appears in read.pdf | one per item, never twice on a page |
+| Numbers | fixed | `\nn` gives automatic item numbers (`\row{\nn}{pic}{EN}{DE}`) |
+
+Task snippets (read.pdf shows one worked example of each with the answer written on the line via `\wla`; exercises use `\wl`):
+
+- **A finish**: `\row{\nn}{pic}{\W{I} \V{am} \wl{34mm}.}{\W{Ich} \V{bin} \wl{34mm}.}`
+- **B write the verb**: `\row{\nn}{pic}{\W{You} \wl{17mm} \R{at the gate}.}{...}` plus a `\hint` listing the verbs.
+- **C whole sentence from words**: `\rowt{\nn}{pic}{\W{he} · \V{have} · \R{a ticket}}{...}` then
+  `\rowline{\wl{70mm}}{\wl{70mm}}` and a `\rowline{\guide{pronoun}{verb}{noun · adj.}}{...}` guide line
+  (the guide names are the theme table's grammar names).
+- **D put in order**: `\rowt{\nn}{pic}{\V{likes} \ \R{snow} \ \W{He}}{...}` then `\rowline{\wl{70mm}}{\wl{70mm}}`.
+- **E answer a question**: `\rowt{\nn}{pic}{{\bfseries Where is he?}\newline{\hintt (at the gate)}}{...}` then a `\rowline`.
+- **F translate**: `\row{\nn}{pic}{\W{You} \V{like} \R{songs}.}{\wl{70mm}}` (given side printed, other side a line).
+- **G own sentences**: `\rowline{\W{I} \wl{52mm}}{\W{Ich} \wl{52mm}}`, three per who.
+Page capacity at these sizes: about 4 A + 4 B on one page, 4 C or 5 D or 5 E per page, 7 F per page, 12 G lines.
+
+## Corrections
+
+Rules learned from the adult's feedback go into the course's `COURSE.md` as dated lines, never into the skill. Only a fix to
+the style itself (`school.sty`) is made here, once, for every course.
+
+## Third-party
+
+Lexend (SIL Open Font License 1.1) is bundled in `fonts/`; the licence is `fonts/OFL.txt`. The pictures in `pics/` and
+`pictures/drawings.tsx` are original drawings released under this repository's MIT licence.

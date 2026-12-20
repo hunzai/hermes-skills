@@ -56,6 +56,7 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - Learner details removed: the source's parent quotes, course names and dated corrections are not carried over; the
   corrections rule is the existing "Corrections update the skill" (general rules only).
 
+- 1.4.1: `check_grammar.py` reads the bold role macros (the template's task C had printed `he · like · cats`; fixed), refuses a where-subject-verb scramble, keeps audit verdicts of unchanged sentences, adds `answers-extra.txt`.
 - 1.4.0: G17 (grammar right everywhere it is printed, independent review) and G18 (German written natively by a separate pass, never word by word), script-checked by `check_grammar.py`; task snippet C no longer prints dictionary-form verbs; `references/german-native.md`.
 - 1.3.0: G15 (read.pdf exactly 2 squeezed pages, exercises.pdf at most 4) and G16 (builds on the syllabus and the previous chapter), both script-checked; the school-style template is now 2 + 2 pages with a hand-drawn `\concept` illustration.
 - 1.2.1: the school-style header says what the document is (`\documentkind`: Learning / Exercises); `check_chapter.py` fails a chapter without it.

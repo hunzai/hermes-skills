@@ -3,6 +3,7 @@
 
 usage: check_grammar.py <chapter-dir>                 run the checks (also run by check_chapter.py)
        check_grammar.py <chapter-dir> --write-brief   write german-native.md: the English sentences for the native-German writer
+                                                      (+ the sentences the learner writes that are not printed: one per line in answers-extra.txt)
        check_grammar.py <chapter-dir> --write-audit   write grammar-audit.md (every sentence, for the independent reviewer)
 
 It reads read.tex, exercises.tex and theme.tex (the \\W subject, \\V verb, \\R rest of each row, EN cell and DE cell) and FAILS when:
@@ -178,8 +179,8 @@ def cell(t):
             m = re.match(r'\\([A-Za-z]+)', t[i:])
             if m:
                 n, i = m.group(1), i + m.end()
-                if n in ('W', 'Wb', 'V', 'R', 'hintt') and i < len(t) and t[i] == '{':
-                    g, i = group(t, i); items.append(({'W': 'W', 'Wb': 'W', 'V': 'V', 'R': 'R', 'hintt': 'H'}[n], g.strip())); continue
+                if n in ('W', 'Wb', 'V', 'Vb', 'R', 'Rb', 'hintt') and i < len(t) and t[i] == '{':
+                    g, i = group(t, i); items.append(({'W': 'W', 'Wb': 'W', 'V': 'V', 'Vb': 'V', 'R': 'R', 'Rb': 'R', 'hintt': 'H'}[n], g.strip())); continue
                 if n == 'wla' and i < len(t) and t[i] == '{':
                     _, i = group(t, i); g, i = group(t, i); items.extend(cell(g) or []); continue
                 if n == 'wl' and i < len(t) and t[i] == '{':
@@ -285,11 +286,16 @@ def load(ch):
                 en = cell(' '.join(g[3:6])); de = cell(' '.join(g[6:9]))
                 rows.append((n, 'concept', en, de)); continue
             rows.append((n, name, cell(g[-2]), cell(g[-1])))
+    mr = re.search(r'\\useroles\{([^}]*)\}', src.get('theme', ''))
+    roles = [x.strip() for x in mr.group(1).split(',')] if mr else []
     for en, de in re.findall(r'\\themesent\{([^}]*)\}\{([^}]*)\}', src.get('theme', '')):
         e, d = [x.strip() for x in en.split(',')], [x.strip() for x in de.split(',')]
-        if len(e) >= 2 and len(d) >= 2:
-            rows.append(('theme', 'themesent', [('W', e[0]), ('V', e[1])] + ([('R', ','.join(e[2:]))] if len(e) > 2 else []),
-                         [('W', d[0]), ('V', d[1])] + ([('R', ','.join(d[2:]))] if len(d) > 2 else [])))
+        if 'who' in roles and 'verb' in roles and len(e) == len(roles) and len(d) == len(roles):
+            def build(parts):
+                it = [('W', parts[roles.index('who')]), ('V', parts[roles.index('verb')])]
+                if 'rest' in roles: it.append(('R', parts[roles.index('rest')]))
+                return it
+            rows.append(('theme', 'themesent', build(e), build(d)))
     return src, rows, hints
 
 
@@ -393,6 +399,9 @@ def run(ch):
                     if lead[:1].isupper() and lead.lower() in (LEAK_EN if lang == 'en' else LEAK_DE) and lead != 'I':
                         fails.append('SCRAMBLE: %s "%s": the scrambled word "%s" has a capital letter, which shows where the sentence starts; write it small (only I and names keep a capital)' % (ctx, txt, lead))
                         break
+                seq = [(k, v) for k, v in items if k in 'WVRT']
+                if len(seq) >= 3 and seq[0][0] == 'T' and seq[0][1].lower() in ('where', 'wo', 'what', 'was') and seq[-1][0] == 'V':
+                    fails.append('SCRAMBLE: %s "%s": question word + subject + verb last is already a correct clause (where my towel is); change the order' % (ctx, txt))
                 if lang == 'de' and len(toks) >= 3:
                     pos = [i for i, (k, _) in enumerate(toks) if k == 'V']
                     if pos and pos[0] == 1:
@@ -459,7 +468,7 @@ def run(ch):
         a = read_text(af)
         mh = re.search(r'sentences-hash:\s*([0-9a-f]+)', a)
         if not mh or mh.group(1) != sentence_hash(sents): fails.append('AUDIT: grammar-audit.md is out of date (the sentences changed after the review): write it again and have it reviewed again')
-        bad = [l for l in a.splitlines() if re.match(r'\|\s*\d+\s*\|', l) and any(c.strip().lower() not in ('ok',) for c in l.split('|')[4:-1])]
+        bad = [l for l in a.splitlines() if re.match(r'\|\s*\d+\s*\|', l) and any(c.strip().lower() not in ('ok',) for c in l.split('|')[4:8])]
         if bad: fails.append('AUDIT: grammar-audit.md has %d sentence(s) whose verdict is not "ok", for example: %s' % (len(bad), bad[0].strip()[:110]))
         if not re.search(r'^Reviewer:\s*\S{3,}', a, re.M): fails.append('AUDIT: grammar-audit.md has no "Reviewer:" line naming who reviewed it (an independent reviewer, not the builder)')
     return fails, warns, sents
@@ -474,14 +483,21 @@ def write_brief(ch):
         c = cell(g[-2]) or []
         t = norm(key_of(text_of(c)))
         if complete(t) and t not in seen: seen.add(t); out_rows.append((t, pic))
-    for en, _ in re.findall(r'\\themesent\{([^}]*)\}\{([^}]*)\}', src.get('theme', '')):
-        t = norm(' '.join(x.strip() for x in en.split(',')))
-        t = t[:1].upper() + t[1:] + '.'
-        if t not in seen: seen.add(t); out_rows.append((t, 'theme table'))
+    for n, m, en, de in rows:
+        if m == 'themesent':
+            t = norm(' '.join(v for k, v in sorted(en, key=lambda x: 'WVR'.index(x[0]))))
+            t = t[:1].upper() + t[1:] + '.'
+            if t not in seen: seen.add(t); out_rows.append((t, 'theme table'))
     for n, m, en, de in rows:
         if m in ('concept',):
             t = norm(text_of(en))
-            if t and t not in seen: seen.add(t); out_rows.append((t + ('' if t[-1:] in '.?' else '.'), 'concept picture'))
+            t = t[:1].upper() + t[1:] + ('' if t[-1:] in '.?' else '.')
+            if t and t not in seen: seen.add(t); out_rows.append((t, 'concept picture'))
+    ex = os.path.join(ch, 'answers-extra.txt')   # sentences the learner WRITES (answers of gaps and lines) that are not printed
+    if os.path.exists(ex):
+        for l in read_text(ex).splitlines():
+            t = norm(l)
+            if t and t not in seen: seen.add(t); out_rows.append((t, 'answer the learner writes'))
     out = ['# German written natively — %s' % os.path.basename(ch), '',
            'For the native-German writer (a fresh agent that sees ONLY this file; never the tex, never a draft German). The learner is a school pupil',
            'in Germany; this is for printed worksheets. For every English sentence write the German a native parent would',
@@ -508,17 +524,38 @@ def write_brief(ch):
 def write_audit(ch):
     src, rows, hints = load(ch)
     sents = sentences(rows)
+    ctx = {}
+    for name, g in calls(src.get('read', '') + '\n' + src.get('exercises', ''), NEED):
+        if name in ('srow', 'row', 'rowt'):
+            a, b = text_of(cell(g[-2]) or []), text_of(cell(g[-1]) or [])
+            ctx.setdefault((a, b), 'picture: ' + g[1] if g[1] else 'item')
+        elif name in ('rowline',): ctx.setdefault((text_of(cell(g[-2]) or []), text_of(cell(g[-1]) or [])), 'writing line')
+        elif name == 'concept':
+            a, b = text_of(cell(' '.join(g[3:6])) or []), text_of(cell(' '.join(g[6:9])) or [])
+            ctx.setdefault((a, b), 'caption under pictures (words, not a sentence)')
+    for n, m, en, de in rows:
+        if m == 'themesent': ctx.setdefault((text_of(en), text_of(de)), 'theme table row (columns, not a sentence)')
     out = ['# Grammar audit — %s' % os.path.basename(ch), '',
            'sentences-hash: %s' % sentence_hash(sents), '',
            'Independent review. For EVERY row write `ok` in the four verdict columns, or the problem in words.',
            '1 English correct (spelling, verb form, article, word order, capital) · 2 German correct (incl. gender and case of the nouns, capital letters)',
-           '3 same sentence in both languages (person, number, verb, meaning) · 4 true and natural, and every structure in it was taught; a gap or',
-           'a prompt has exactly one correct answer. A blank is shown as ___ : list every word that would fill it correctly.', '',
-           '| # | English | Deutsch | EN | DE | same | natural |', '|---|---|---|---|---|---|---|']
-    for i, (a, b) in enumerate(sents, 1): out.append('| %d | %s | %s | ? | ? | ? | ? |' % (i, a, b))
-    out += ['', 'Reviewer: ?', '']
+           '3 same sentence in both languages (person, number, verb, meaning) · 4 true and natural, every structure in it was taught, and a gap or',
+           'a prompt has the right answer(s): a blank is shown as ___ and the picture / context column says what is printed next to it (the picture',
+           'decides a gap); translation rows and the learner\'s own writing have many right answers by design, judge only the printed side.', '',
+           '| # | English | Deutsch | EN | DE | same | natural | context |', '|---|---|---|---|---|---|---|---|']
+    kept = {}                      # verdicts already given for a sentence that did not change are kept
+    af = os.path.join(ch, 'grammar-audit.md')
+    if os.path.exists(af):
+        for l in read_text(af).splitlines():
+            c = [x.strip() for x in l.strip().strip('|').split('|')]
+            if re.match(r'\|\s*\d+\s*\|', l) and len(c) >= 7 and all(v.lower() == 'ok' for v in c[3:7]): kept[(c[1], c[2])] = c[3:7]
+    new = 0
+    for i, (a, b) in enumerate(sents, 1):
+        v = kept.get((a, b), ['?'] * 4); new += v[0] == '?'
+        out.append('| %d | %s | %s | %s | %s |' % (i, a, b, ' | '.join(v), ctx.get((a, b), '')))
+    out += ['', 'Reviewer: %s' % ('?' if new else (re.search(r'^Reviewer:\s*(\S.*)$', read_text(af), re.M) or [0, '?'])[1] if os.path.exists(af) else '?'), '']
     open(os.path.join(ch, 'grammar-audit.md'), 'w', encoding='utf-8').write('\n'.join(out))
-    print('wrote grammar-audit.md with %d sentences (hash %s)' % (len(sents), sentence_hash(sents)))
+    print('wrote grammar-audit.md with %d sentences, %d still to be reviewed (hash %s); verdicts of unchanged sentences are kept' % (len(sents), new, sentence_hash(sents)))
 
 
 if __name__ == '__main__':

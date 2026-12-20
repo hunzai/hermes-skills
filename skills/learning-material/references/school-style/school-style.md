@@ -62,9 +62,12 @@ worked example of **every** exercise type). Then, in this order (THE RULE):
 1. Write `theme.tex`. 2. Fill `## Builds on` in the guide (syllabus row, previous chapter, what comes back, the one new idea).
 3. Write `read.tex` (replace all example content; exactly 2 pages; read.pdf is finished first). 4. Write the coverage table in
 `chNN-slug.md`, then `exercises.tex` (2 or 4 pages, as many items as fit).
-5. Delete the `TEMPLATE-CONTENT` lines. 6. `python3 …/scripts/check_chapter.py <course-dir>/chNN-slug` until PASS.
-7. **Look at every page** (`pdftoppm -r 60 -png`): no wrapped sentence, no gap, picture matches the word, colours as the
-   table says. The check proves the rules; only looking proves the page. 8. Update `PROGRESS.md`.
+5. Delete the `TEMPLATE-CONTENT` lines; name every question word / do / not / can under `## New structures` in the guide.
+6. **German + grammar:** `check_grammar.py <course-dir>/chNN-slug --write-brief`, a fresh native-German pass fills `german-native.md`
+   (it sees only that file), print exactly its German (section "German is written natively"); `check_grammar.py` until no FAIL;
+   `--write-audit` and the independent review (section "Grammar"). 7. `python3 …/scripts/check_chapter.py <course-dir>/chNN-slug`
+   until PASS. 8. **Look at every page** (`pdftoppm -r 60 -png`): no wrapped sentence, no gap, picture matches the word, colours as the
+   table says. The check proves the rules; only looking proves the page. 9. Update `PROGRESS.md`.
 
 Allow-list: words that are allowed in exercises without being in read.pdf (page titles, say-it line) are built in;
 chapter specifics go in `chNN-slug/check-allow.txt`, one word per line, each justified in the guide.
@@ -117,15 +120,60 @@ The approved page-1 design is not only for reading. It applies to every page of 
 Task snippets (read.pdf shows one worked example of each with the answer written on the line via `\wla`; exercises use `\wl`):
 
 - **A finish**: `\row{\nn}{pic}{\W{I} \V{am} \wl{34mm}.}{\W{Ich} \V{bin} \wl{34mm}.}`
-- **B write the verb**: `\row{\nn}{pic}{\W{You} \wl{17mm} \R{at the gate}.}{...}` plus a `\hint` listing the verbs.
-- **C whole sentence from words**: `\rowt{\nn}{pic}{\W{he} · \V{have} · \R{a ticket}}{...}` then
+- **B write the verb**: `\row{\nn}{pic}{\W{You} \wl{17mm} \R{at the gate}.}{...}` plus a `\hint` listing the verbs. One answer only:
+  the rest must fit one verb (`at the gate` → are), or put the verb in brackets under the gap (`(like)`); the hint lists in
+  English and German give the same persons (`am · are · is` ↔ `bin · bist · ist · sind`). German `Sie ___` is never a gap.
+- **C whole sentence from words**: `\rowt{\nn}{pic}{\W{he} · \V{has} · \R{a ticket}}{\W{er} · \V{hat} · \R{ein Ticket}}` then
   `\rowline{\wl{70mm}}{\wl{70mm}}` and a `\rowline{\guide{pronoun}{verb}{noun · adj.}}{...}` guide line
-  (the guide names are the theme table's grammar names).
-- **D put in order**: `\rowt{\nn}{pic}{\V{likes} \ \R{snow} \ \W{He}}{...}` then `\rowline{\wl{70mm}}{\wl{70mm}}`.
+  (the guide names are the theme table's grammar names). **The words are printed in the form the sentence needs** — never
+  `he · have` (a wrong sentence in front of him) and never `er · haben`. The task is order, capital letter and full stop. Or give
+  only the subject: `\Wb{He}` / `\Wb{er}`.
+- **D put in order**: `\rowt{\nn}{pic}{\V{likes} \ \R{snow} \ \W{he}}{\R{Schnee} \ \W{er} \ \V{mag}}` then `\rowline{\wl{70mm}}{\wl{70mm}}`.
+  All words small (only I, names and German nouns keep a capital: a capital on `He` shows where the sentence starts). The German
+  scramble must NOT be a correct sentence: `Sterne mag sie`, `ein Klavier hat sie`, `aufgeregt sind wir` are correct German (verb
+  in 2nd place) so there would be two right answers; put the verb last or third: `Schnee er mag`.
 - **E answer a question**: `\rowt{\nn}{pic}{{\bfseries Where is he?}\newline{\hintt (at the gate)}}{...}` then a `\rowline`.
 - **F translate**: `\row{\nn}{pic}{\W{You} \V{like} \R{songs}.}{\wl{70mm}}` (given side printed, other side a line).
 - **G own sentences**: `\rowline{\W{I} \wl{52mm}}{\W{Ich} \wl{52mm}}`, three per who.
 Page capacity at these sizes: about 4 A + 4 B on one page, 4 C or 5 D or 5 E per page, 7 F per page, 12 G lines.
+
+## Grammar: nothing wrong is ever printed (gate G17)
+
+Reason: a prompt that prints `she · have · a ticket` / `sie · haben · ein Ticket`, German scrambles that are already correct sentences,
+verb gaps with two right answers and mismatched English/German hint lists all happened in practice. The learner copies what he or she
+sees, so a wrong form anywhere teaches the mistake.
+
+Rules (all but the last two are checked by `scripts/check_grammar.py`, which `check_chapter.py` runs):
+
+1. **Subject and verb agree in every cell**, also in word prompts and scrambled words (`I am`, `you are`, `he/she/it is/has/-s`,
+   `we/they are/have/like`; `ich bin/habe/mag`, `du bist/hast/magst`, `er/sie/es ist/hat/mag`, `wir/sie sind/haben/mögen`).
+2. **English and German of a row are the same sentence:** same person and number, same verb. Different prepositions
+   (`on the S-Bahn` / `in der S-Bahn`) are a different pair: avoid or teach.
+3. **a/an**, a capital letter at the start of a sentence; German nouns capitalised, the right gender and case (`einen Koffer`).
+4. **One correct answer.** Gap: the rest fits one verb, or the verb is in brackets. Scramble: small letters, not already a
+   sentence (German verb not in 2nd place). Question: one natural answer (`Where is he? (at the gate)`). Finish-the-sentence gap
+   (`I am ___`): the row's picture must decide the answer (tower → at the airport); the reviewer lists every word that would also fit and the
+   picture must rule them out. A first review found such gaps open to 6 to 10 answers.
+5. **Hint lists** (`am · are · is …` / `bin · bist …`, `Use: …`) cover the same persons in both languages and every form used.
+6. **Only taught structures.** A question word, do/does, not, can is used only if the previous chapter's read.pdf showed it or the
+   guide's `## New structures` names it (and read.pdf shows it first). A question that needs a different pronoun in the answer
+   (`Where are you?` → `I am`) is a new skill: teach it with a worked example first.
+7. **True and natural** sentences (`The mountain is tired` is a picture-book joke, not a fact for a literal reader).
+8. **Independent review (not checkable by script, enforced by file):** `python3 scripts/check_grammar.py learning/<course>/chNN-slug --write-audit`
+   lists every sentence in `grammar-audit.md` (four verdict columns). A fresh agent that sees ONLY that file fills every cell with `ok`
+   or the problem; the builder fixes the tex and repeats from `--write-audit` until all `ok` and a `Reviewer:` line. The file carries a
+   hash of the sentences: any later change makes the review stale and `check_chapter.py` fails.
+Sentences that are right but that the script cannot know (an irregular verb, a name) go one per line into `chNN-slug/grammar-ok.txt`
+after the reviewer agreed.
+
+## German is written natively (gate G18)
+
+Full rules, traps table and the writer's checklist: `../german-native.md`. In the building steps: after the English is designed, run
+`check_grammar.py learning/<course>/chNN-slug --write-brief`, let a fresh native-German pass fill `german-native.md` (it sees only that
+file), print exactly its German, regenerate and ask again when it writes `CHANGE:`. `check_grammar.py` fails on a printed sentence
+without a row, on German that differs from the row, on calques (`Ich bin kalt`, `Ich mag spielen`, `Ich bin 12`), on article / gender
+errors for the nouns the writer listed, and on a noun written small. A row whose note starts `idiom:` is exempt from the "same
+person, same verb" pair check, because a different German structure is the point.
 
 ## Corrections
 

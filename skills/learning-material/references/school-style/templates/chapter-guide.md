@@ -9,6 +9,12 @@
 - **Previous chapter:** `chNN-previous-slug` — what is carried over (its sentences and words that come back in read.pdf, the
   structure this lesson adds to) and what is new here (one new idea only).
 
+## New structures
+
+<!-- List every question word, auxiliary or negation that appears in the sentences and was NOT in the previous chapter's read.pdf;
+each is shown in read.pdf before the exercises use it. Write "none" when there is nothing new. -->
+- (replace this line)
+
 ## What is in read.pdf (2 pages)
 
 | Page | Content |
@@ -20,6 +26,11 @@
 
 | # | Answer | Taught by (worked example in read.pdf) | Words from (example numbers) |
 |---|---|---|---|
+
+## Grammar review
+
+`german-native.md` (made by `check_grammar.py … --write-brief`): the German written by a fresh native-German pass from the meaning, printed exactly.
+`grammar-audit.md` (made by `check_grammar.py … --write-audit`): reviewed by a fresh agent that saw only that file; every row `ok`.
 
 ## Sessions
 

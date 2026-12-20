@@ -106,12 +106,44 @@ class SchoolStyle(unittest.TestCase):
             for f in ("theme.tex", "read.tex", "exercises.tex", "ch01-test.md"):
                 p = ch / f
                 p.write_text("\n".join(l for l in p.read_text().splitlines() if "TEMPLATE-CONTENT" not in l))
+            no_german = self.run_script(self.STYLE / "check_chapter.py", ch)
+            self.assertIn("german-native.md", no_german.stdout)   # German not written by the native pass: refused
+            self.finish(ch)
             ok = self.run_script(self.STYLE / "check_chapter.py", ch)
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             self.assertIn("PASS", ok.stdout)
             self.assertIn("read 2 pages", ok.stdout)
         finally:
             shutil.rmtree(work)
+
+    def grammar(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_grammar", self.STYLE / "check_grammar.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return m
+
+    def finish(self, ch):
+        """What the native-German writer and the independent reviewer do, simulated: bank rows from the printed pairs, audit all ok."""
+        import re
+        g = self.grammar(); ch = Path(ch)
+        guide = ch / (ch.name + ".md")
+        guide.write_text(guide.read_text().replace("(replace this line)", "what, do"))
+        self.run_script(self.STYLE / "check_grammar.py", ch, "--write-brief")
+        src, rows, hints = g.load(str(ch))
+        pairs = {}
+        for n, m, en, de in rows:
+            a, b = g.norm(g.key_of(g.text_of(en))), g.norm(g.key_of(g.text_of(de)))
+            if g.complete(a) and g.complete(b): pairs[a] = b
+        out = []
+        for l in (ch / "german-native.md").read_text().splitlines():
+            mm = re.match(r"\|\s*(\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*\?", l)
+            if mm and mm.group(2) in pairs: l = "| %s | %s | %s | %s | back | - | - |" % (mm.group(1), mm.group(2), mm.group(3), pairs[mm.group(2)])
+            elif l.startswith("Writer:"): l = "Writer: test native pass"
+            out.append(l)
+        (ch / "german-native.md").write_text("\n".join(out))
+        self.run_script(self.STYLE / "check_grammar.py", ch, "--write-audit")
+        a = (ch / "grammar-audit.md").read_text().replace("| ? | ? | ? | ? |", "| ok | ok | ok | ok |").replace("Reviewer: ?", "Reviewer: test reviewer")
+        (ch / "grammar-audit.md").write_text(a)
 
     def clean_chapter(self, work, name="ch01-test"):
         self.run_script(self.STYLE / "new_chapter.py", work, name, "--num", "1", "--en", "T", "--de", "T")
@@ -147,6 +179,55 @@ class SchoolStyle(unittest.TestCase):
             bad = self.run_script(self.STYLE / "check_chapter.py", ch2)
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("previous chapter (ch01-test)", bad.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def test_wrong_verb_form_in_a_prompt_is_refused(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            ch = self.clean_chapter(work); self.finish(ch)
+            r = ch / "read.tex"
+            r.write_text(r.read_text().replace("\\W{She} \\V{likes} \\R{bananas}", "\\W{She} \\V{like} \\R{bananas}", 1))
+            bad = self.run_script(self.STYLE / "check_grammar.py", ch)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("SUBJECT-VERB", bad.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def test_printed_german_must_be_the_native_pass_german(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            ch = self.clean_chapter(work); self.finish(ch)
+            r = ch / "read.tex"
+            r.write_text(r.read_text().replace("\\R{Bücher}", "\\R{die Bücher}", 1))
+            bad = self.run_script(self.STYLE / "check_grammar.py", ch)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("native-German pass wrote", bad.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def test_word_by_word_german_calque_is_refused(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            ch = self.clean_chapter(work); self.finish(ch)
+            r = ch / "read.tex"
+            r.write_text(r.read_text().replace("\\W{Ich} \\V{mag} \\R{Bücher}", "\\W{Ich} \\V{bin} \\R{kalt}", 1))
+            bad = self.run_script(self.STYLE / "check_grammar.py", ch)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("Mir ist kalt", bad.stdout)
+        finally:
+            shutil.rmtree(work)
+
+    def test_grammar_review_goes_stale_when_a_sentence_changes(self):
+        work = Path(tempfile.mkdtemp())
+        try:
+            ch = self.clean_chapter(work); self.finish(ch)
+            self.assertEqual(self.run_script(self.STYLE / "check_grammar.py", ch).returncode, 0)
+            a = ch / "grammar-audit.md"
+            a.write_text(a.read_text().replace("sentences-hash: ", "sentences-hash: 0", 1))
+            bad = self.run_script(self.STYLE / "check_grammar.py", ch)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("out of date", bad.stdout)
         finally:
             shutil.rmtree(work)
 

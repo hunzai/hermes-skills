@@ -21,9 +21,14 @@ FAIL (exit 1) when:
   - exercises.pdf uses a role that read.pdf does not use
   - a picture file is missing, a picture is used twice on one page, or an exercise picture was never shown in read.pdf
   - exercises.pdf contains a word that read.pdf does not contain (THE RULE)
+  - GRAMMAR (G17, check_grammar.py): a subject and verb that disagree anywhere (also in word prompts and scrambled words: she have), English and
+    German of a row that are not the same sentence, a/an errors, a scramble that gives the answer away or is already correct German, a gap with
+    two right answers, an English/German hint list that does not cover the same forms, a structure never taught, no independent grammar-audit.md
 WARN: Overfull \\hbox over 3 pt (text wider than its column), missing chapter guide.
 """
 import os, re, subprocess, sys, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_grammar
 
 READ_PAGES, EX_MAX = 2, 4
 TEXT_MAX_PT, PIC_MAX_MM = 14.5, 11
@@ -65,6 +70,11 @@ def main():
     for en, de in sents:
         if len(en.split(',')) != len(enabled) or len(de.split(',')) != len(enabled):
             fail('theme.tex: \\themesent{%s}{%s} must have %d comma-separated parts (one per role)' % (en, de, len(enabled)))
+
+    # ---- grammar (G17): every sentence shown is correct, EN and DE the same, one right answer, independently reviewed ----
+    gf_, gw_, _ = check_grammar.run(ch)
+    for x in gf_: fail(x)
+    for x in gw_: warn(x)
 
     # ---- build ----
     if '--no-build' not in sys.argv:

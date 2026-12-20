@@ -22,6 +22,8 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 | G14 | content-studio research + QA gates (claims with verbatim quotes, tiers, independent QA, no untagged facts) | `scripts/factcheck.py`, `references/fact-check.md` | script + independent subagent |
 | G15 | read.pdf exactly 2 pages (squeezed: small type, small pictures, hand-drawn concept illustration); exercises.pdf at most 4 | Gates, `references/school-style/school-style.md` | script (`check_chapter.py` page, type-size, picture-size and `\concept` checks) |
 | G16 | Each lesson builds on the syllabus and the previous chapter | Gates, guide `## Builds on` | script (`check_chapter.py` guide + 25% word carry-over checks) |
+| G17 | Grammar right everywhere it is printed; independent review | Gates, `references/school-style/school-style.md` "Grammar" | script (`check_grammar.py`, run by `check_chapter.py`) + fresh-agent review file with hash |
+| G18 | German written natively, never word by word | Gates, `references/german-native.md` | script (`german-native.md` rows, calques, gender articles) + separate native-German pass |
 
 ## Changes made for a public repo
 
@@ -54,6 +56,7 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - Learner details removed: the source's parent quotes, course names and dated corrections are not carried over; the
   corrections rule is the existing "Corrections update the skill" (general rules only).
 
+- 1.4.0: G17 (grammar right everywhere it is printed, independent review) and G18 (German written natively by a separate pass, never word by word), script-checked by `check_grammar.py`; task snippet C no longer prints dictionary-form verbs; `references/german-native.md`.
 - 1.3.0: G15 (read.pdf exactly 2 squeezed pages, exercises.pdf at most 4) and G16 (builds on the syllabus and the previous chapter), both script-checked; the school-style template is now 2 + 2 pages with a hand-drawn `\concept` illustration.
 - 1.2.1: the school-style header says what the document is (`\documentkind`: Learning / Exercises); `check_chapter.py` fails a chapter without it.
 

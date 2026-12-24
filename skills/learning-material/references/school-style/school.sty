@@ -1,5 +1,5 @@
 % school.sty -- the locked "school book" look for all kid-facing learning material.
-% One fixed look (Lexend, no boxes round text, one picture per item). Do not restyle per chapter.
+% Locked by the parent on 2026-12-19 (design C, Lexend). Do not restyle per chapter.
 %
 % Lives in learning/<course>/school/ (copied there by scripts/new_chapter.py); a chapter folder
 % learning/<course>/chNN-slug/ uses:   \usepackage{../school/school}
@@ -69,7 +69,14 @@
 \newcommand{\useroles}[1]{%
   \renewcommand{\roleorder}{#1}\setcounter{rolen}{0}%
   \forcsvlist{\enablerole}{#1}}
-\newcommand{\enablerole}[1]{\stepcounter{rolen}\csdef{role@on@#1}{1}\csdef{rolen@\arabic{rolen}}{#1}}
+% German column order, when it differs from English (time first: EN time-who-verb, DE time-verb-who). Default: as \useroles.
+\newcommand{\roleorderde}{}
+\newcounter{roleden}
+\newcommand{\themeorderde}[1]{\renewcommand{\roleorderde}{#1}\setcounter{roleden}{0}\forcsvlist{\setrolede}{#1}}
+\newcommand{\setrolede}[1]{\stepcounter{roleden}\csdef{rc@de@\arabic{roleden}}{#1}}
+\AtBeginDocument{\ifdefempty{\roleorderde}{\expandafter\themeorderde\expandafter{\roleorder}}{}}
+\newcommand{\themecol}[1]{\csuse{rc@#1@\arabic{themec}}}   % expandable: the role of column n in language #1
+\newcommand{\enablerole}[1]{\stepcounter{rolen}\csdef{role@on@#1}{1}\csdef{rolen@\arabic{rolen}}{#1}\csdef{rc@en@\arabic{rolen}}{#1}}
 \newcommand{\role}[2]{%
   \ifcsdef{role@on@#1}{}{\PackageError{school}{Role '#1' is not enabled in theme.tex}%
     {Add it to \string\useroles{...} in theme.tex so that the table, read.pdf and exercises.pdf all show it.}}%
@@ -77,6 +84,7 @@
 \newcommand{\W}[1]{\role{who}{#1}}
 \newcommand{\V}[1]{\role{verb}{#1}}
 \newcommand{\R}[1]{\role{rest}{#1}}
+\newcommand{\Tm}[1]{\role{when}{#1}}               % time word
 \newcommand{\Wb}[1]{\role{who}{\bfseries #1}}
 \newcommand{\Vb}[1]{\role{verb}{\bfseries #1}}
 \newcommand{\Rb}[1]{\role{rest}{\bfseries #1}}
@@ -103,7 +111,7 @@
 \newcommand{\themerows}{}
 \newcommand{\themesent}[2]{\gappto\themerows{\themerow@do{#1}{#2}}}
 \newcommand{\themecell}[2]{\stepcounter{themec}%
-  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\csuse{rolen@\arabic{themec}}}{\theme@cell #2}}}
+  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\themecol{#1}}{\theme@cell #2}}}
 \newcommand{\themecell@en}[1]{\themecell{en}{#1}}
 \newcommand{\themecell@de}[1]{\themecell{de}{#1}}
 \newcommand{\theme@cell}{\fontsize{15}{21}\selectfont}
@@ -112,7 +120,7 @@
 \newcommand{\themerow@do}[2]{\noindent\setcounter{themec}{0}\forcsvlist{\themecell@en}{#1}\hspace{3mm}%
   \setcounter{themec}{0}\forcsvlist{\themecell@de}{#2}\themerule}
 \newcommand{\themehead@cell}[2]{\stepcounter{themec}%
-  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\csuse{rolen@\arabic{themec}}}{\fontsize{12}{18}\selectfont\bfseries \csuse{role@#1@\csuse{rolen@\arabic{themec}}}}}}
+  \makebox[\csuse{thw@#1@\arabic{themec}}][l]{\role{\themecol{#1}}{\fontsize{12}{18}\selectfont\bfseries \csuse{role@#1@\themecol{#1}}}}}
 \newcommand{\themehead@en}[1]{\themehead@cell{en}{#1}}
 \newcommand{\themehead@de}[1]{\themehead@cell{de}{#1}}
 \newcommand{\themetable}{%
@@ -121,7 +129,7 @@
   \vskip 1mm
   \noindent\makebox[97mm][l]{\theme@title\themetitle@en}\hspace{3mm}\makebox[74mm][l]{\theme@title\themetitle@de}\par
   \vskip 2mm
-  \noindent\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@en\expandafter}\expandafter{\roleorder}\hspace{3mm}\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@de\expandafter}\expandafter{\roleorder}\themerule
+  \noindent\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@en\expandafter}\expandafter{\roleorder}\hspace{3mm}\setcounter{themec}{0}\expandafter\forcsvlist\expandafter{\expandafter\themehead@de\expandafter}\expandafter{\roleorderde}\themerule
   \themerows\par}
 % the same colours as one short line, for the top of the exercise pages
 \newcommand{\themekey@print}[1]{\role{#1}{\fontsize{12}{18}\selectfont\bfseries \csuse{role@en@#1}}\ \ }

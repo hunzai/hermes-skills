@@ -1,4 +1,4 @@
-/* Lesson pictures for the school style: each word is a list of closed/open paths in a 200 x 200 box,
+/* Lesson pictures for the communication book: each word is a list of closed/open paths in a 200 x 200 box,
    drawn twice from the same data: "sketch" (Rough.js ink outline + colour) and "flat" (plain colour shapes). */
 import React from 'react';
 import { sketch } from '@motion';
@@ -19,6 +19,19 @@ const flake = (cx: number, cy: number, R1: number) => Array.from({ length: 6 }, 
   const f = (p: number[]) => p.map((v) => +v.toFixed(1)).join(' ');
   return `M${cx} ${cy} L${f(tip)} M${f(b1)} L${f(mid)} L${f(b2)}`;
 }).join(' ');
+
+/* clock face with the hour hand at h and the minute hand at twelve */
+const clock = (h: number): Shape[] => {
+  const a = -Math.PI / 2 + (h % 12) * Math.PI / 6;
+  return [
+    { d: ell(100, 100, 78, 78), fill: '#ffffff', edge: '#34495e' },
+    { d: Array.from({ length: 12 }, (_, i) => { const b = i * Math.PI / 6; const p = (r: number) => `${(100 + r * Math.cos(b)).toFixed(1)} ${(100 + r * Math.sin(b)).toFixed(1)}`; return `M${p(62)} L${p(72)}`; }).join(' '), line: '#34495e', w: 5 },
+    { d: 'M100 100 L100 42', line: '#2b2b2b', w: 7 },
+    { d: `M100 100 L${(100 + 40 * Math.cos(a)).toFixed(1)} ${(100 + 40 * Math.sin(a)).toFixed(1)}`, line: '#2b2b2b', w: 12 },
+    { d: ell(100, 100, 8, 8), fill: '#2b2b2b' },
+  ];
+};
+const rays = (cx: number, cy: number, r1: number, r2: number, from: number, n: number) => Array.from({ length: n }, (_, i) => { const a = from + i * Math.PI / 4; const p = (r: number) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; return `M${p(r1)} L${p(r2)}`; }).join(' ');
 
 export const PICTURES: { name: string; shapes: Shape[] }[] = [
   { name: 'cookie', shapes: [
@@ -180,6 +193,28 @@ export const PICTURES: { name: string; shapes: Shape[] }[] = [
     { d: 'M54 84 L146 84 L132 40 L68 40Z', fill: '#8ec5f0' },
     { d: poly([[60, 28], [140, 28], [146, 40], [54, 40]]), fill: '#34495e' },
     { d: poly([[48, 84], [152, 84], [152, 98], [48, 98]]), fill: '#34495e' } ] },
+  { name: 'clock7', shapes: clock(7) },
+  { name: 'clock8', shapes: clock(8) },
+  { name: 'clock10', shapes: clock(10) },
+  { name: 'sunrise', shapes: [
+    { d: 'M52 142 A48 48 0 0 1 148 142 Z', fill: '#f4b942' },
+    { d: rays(100, 142, 60, 86, -Math.PI, 5), line: '#d98e1f', w: 7 },
+    { d: 'M16 144 L184 144 M40 164 L160 164 M66 182 L134 182', line: '#4f8f32', w: 7 } ] },
+  { name: 'sun', shapes: [
+    { d: ell(100, 100, 44, 44), fill: '#f7c531' },
+    { d: rays(100, 100, 58, 86, 0, 8), line: '#d98e1f', w: 8 } ] },
+  { name: 'moon', shapes: [
+    { d: 'M120 22 C62 26 26 66 30 112 C36 164 98 192 150 168 C162 162 170 154 176 144 C124 160 84 130 82 90 C80 60 94 36 120 22Z', fill: '#f2d36b', edge: '#8a7a3a' },
+    { d: star(152, 58, 18, 8), fill: '#f2d36b', edge: '#8a7a3a' } ] },
+  { name: 'bed', shapes: [
+    { d: 'M20 56 L38 56 L38 172 L20 172Z', fill: '#8a5a33' },
+    { d: 'M166 108 L182 108 L182 172 L166 172Z', fill: '#8a5a33' },
+    { d: 'M38 118 L166 118 L166 148 L38 148Z', fill: '#ffffff', edge: '#8a8a80' },
+    { d: ell(64, 108, 24, 13), fill: '#dfe8f2', edge: '#6f8096' },
+    { d: 'M90 104 Q130 90 166 108 L166 138 L90 138Z', fill: '#4a7fb5' } ] },
+  { name: 'bread', shapes: [
+    { d: 'M34 82 Q34 46 72 46 Q86 30 104 46 Q122 30 138 46 Q170 50 170 82 Q170 100 156 104 L156 164 L48 164 L48 104 Q34 100 34 82Z', fill: '#d9a05b' },
+    { d: 'M62 96 Q62 72 84 72 Q102 62 120 72 Q142 72 142 96 L140 148 L62 148Z', fill: '#f4ddb0' } ] },
 ];
 
 const INK = '#2b2118';

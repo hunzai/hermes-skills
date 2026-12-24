@@ -24,6 +24,7 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 | G16 | Each lesson builds on the syllabus and the previous chapter | Gates, guide `## Builds on` | script (`check_chapter.py` guide + 25% word carry-over checks) |
 | G17 | Grammar right everywhere it is printed; independent review | Gates, `references/school-style/school-style.md` "Grammar" | script (`check_grammar.py`, run by `check_chapter.py`) + fresh-agent review file with hash |
 | G18 | German written natively, never word by word | Gates, `references/german-native.md` | script (`german-native.md` rows, calques, gender articles) + separate native-German pass |
+| G19 | Research first: material starts from `learning/research/latest/` | Procedure (Research first), Gates, guide `## Research` | script (`check_research.py`, run by `check_chapter.py`) |
 
 ## Changes made for a public repo
 
@@ -67,3 +68,4 @@ plugin `content-studio` 0.2.1, and the composite skill `media/illustration-pipel
 - Extra outputs: play-world, stem, audiobook, animator, editor. Procedure 6 tells the agent to use an
   installed skill or say it is missing, as the source did. Films: the `motion-studio` skill.
 - Telegram delivery: Hermes's own messaging gateway replaces the `/telegram:media` offer.
+- 1.5.0: G19 research first (`check_research.py`, `## Research` in the guide); time words and a German column order in the school style; nine pictures.

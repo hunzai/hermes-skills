@@ -100,6 +100,7 @@ CALQUES = [   # (regex on a German sentence, what is wrong, the native German wa
     (r'\bhaben (eine gute Zeit|ein Frühstück|ein Bad|einen Spaziergang)\b|\bhabe (eine gute Zeit|ein Frühstück|ein Bad)\b', '"have a good time / breakfast / a bath"', 'Spaß haben / frühstücken / baden / spazieren gehen'),
     (r'\bes macht Sinn\b', 'calque', 'Das ergibt Sinn'),
 ]
+SEPARABLE = {'auf', 'an', 'aus', 'ab', 'ein', 'mit', 'zu', 'fern', 'los', 'vor'}
 ACC_VERBS = {'haben', 'mögen', 'sehen', 'brauchen', 'lieben', 'essen', 'trinken', 'lesen', 'tragen', 'schreiben', 'bauen', 'malen', 'zeichnen', 'hören', 'machen'}
 ART_OK = {'m': {'der', 'den', 'dem', 'ein', 'einen', 'einem', 'kein', 'keinen'}, 'f': {'die', 'der', 'eine', 'einer', 'keine'},
           'n': {'das', 'dem', 'ein', 'einem', 'kein', 'keinem'}, 'p': {'die', 'den', 'keine', 'keinen'}}
@@ -179,6 +180,8 @@ def cell(t):
             m = re.match(r'\\([A-Za-z]+)', t[i:])
             if m:
                 n, i = m.group(1), i + m.end()
+                if n == 'Tm' and i < len(t) and t[i] == '{':
+                    g, i = group(t, i); items.append(('R', g.strip())); continue
                 if n in ('W', 'Wb', 'V', 'Vb', 'R', 'Rb', 'hintt') and i < len(t) and t[i] == '{':
                     g, i = group(t, i); items.append(({'W': 'W', 'Wb': 'W', 'V': 'V', 'Vb': 'V', 'R': 'R', 'Rb': 'R', 'hintt': 'H'}[n], g.strip())); continue
                 if n == 'wla' and i < len(t) and t[i] == '{':
@@ -231,6 +234,9 @@ def de_subject(w):
 def check_cell(items, lang, ctx, fails):
     """subject-verb agreement of one cell; returns (persons set, lemma) or None."""
     w, v, r = parts(items)
+    if lang == 'de':                    # separable verb (stehe ... auf): the first verb part agrees with the subject
+        vs = [x for k, x in items if k == 'V']
+        if len(vs) == 2 and vs[1].lower() in SEPARABLE: v = vs[0]
     if not v or not w: return None
     vl = v.lower()
     if lang == 'en':
@@ -288,14 +294,14 @@ def load(ch):
             rows.append((n, name, cell(g[-2]), cell(g[-1])))
     mr = re.search(r'\\useroles\{([^}]*)\}', src.get('theme', ''))
     roles = [x.strip() for x in mr.group(1).split(',')] if mr else []
+    md = re.search(r'\\themeorderde\{([^}]*)\}', src.get('theme', ''))
+    roles_de = [x.strip() for x in md.group(1).split(',')] if md else roles
     for en, de in re.findall(r'\\themesent\{([^}]*)\}\{([^}]*)\}', src.get('theme', '')):
         e, d = [x.strip() for x in en.split(',')], [x.strip() for x in de.split(',')]
         if 'who' in roles and 'verb' in roles and len(e) == len(roles) and len(d) == len(roles):
-            def build(parts):
-                it = [('W', parts[roles.index('who')]), ('V', parts[roles.index('verb')])]
-                if 'rest' in roles: it.append(('R', parts[roles.index('rest')]))
-                return it
-            rows.append(('theme', 'themesent', build(e), build(d)))
+            def build(parts, order):     # items in the order the sentence is printed
+                return [({'who': 'W', 'verb': 'V'}.get(role, 'R'), part) for role, part in zip(order, parts)]
+            rows.append(('theme', 'themesent', build(e, roles), build(d, roles_de)))
     return src, rows, hints
 
 
@@ -485,7 +491,7 @@ def write_brief(ch):
         if complete(t) and t not in seen: seen.add(t); out_rows.append((t, pic))
     for n, m, en, de in rows:
         if m == 'themesent':
-            t = norm(' '.join(v for k, v in sorted(en, key=lambda x: 'WVR'.index(x[0]))))
+            t = norm(' '.join(v for k, v in en))
             t = t[:1].upper() + t[1:] + '.'
             if t not in seen: seen.add(t); out_rows.append((t, 'theme table'))
     for n, m, en, de in rows:

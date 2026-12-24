@@ -9,6 +9,11 @@
 - **Previous chapter:** `chNN-previous-slug` — what is carried over (its sentences and words that come back in read.pdf, the
   structure this lesson adds to) and what is new here (one new idea only).
 
+## Research
+
+<!-- Required when <learning>/research/latest/ exists: which lesson, frame or rule of ../../research/digest.md this chapter uses, and what it leaves out and why. -->
+- (replace this line)
+
 ## New structures
 
 <!-- List every question word, auxiliary or negation that appears in the sentences and was NOT in the previous chapter's read.pdf;

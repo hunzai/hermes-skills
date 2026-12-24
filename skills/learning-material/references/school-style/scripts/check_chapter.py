@@ -24,11 +24,14 @@ FAIL (exit 1) when:
   - GRAMMAR (G17, check_grammar.py): a subject and verb that disagree anywhere (also in word prompts and scrambled words: she have), English and
     German of a row that are not the same sentence, a/an errors, a scramble that gives the answer away or is already correct German, a gap with
     two right answers, an English/German hint list that does not cover the same forms, a structure never taught, no independent grammar-audit.md
+  - RESEARCH (G19, check_research.py): <learning>/research/latest/ holds a file that research/digest.md does not record, or the chapter
+    guide has no "## Research" section
 WARN: Overfull \\hbox over 3 pt (text wider than its column), missing chapter guide.
 """
 import os, re, subprocess, sys, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_grammar
+import check_research
 
 READ_PAGES, EX_MAX = 2, 4
 TEXT_MAX_PT, PIC_MAX_MM = 14.5, 11
@@ -143,11 +146,14 @@ def main():
     # ---- builds on the syllabus and on the previous chapter ----
     course = os.path.dirname(ch); name = os.path.basename(ch)
     if not os.path.exists(os.path.join(course, 'syllabus.md')): fail('no syllabus.md in the course folder: every lesson is built on the syllabus')
+    root = os.path.dirname(course)
+    for x in check_research.run(root): fail(x)
     gf = os.path.join(ch, name + '.md')
     mnum = re.match(r'ch(\d+)-', name)
     if not os.path.exists(gf): fail('no chapter guide %s.md (it holds "Builds on" and the coverage table)' % name)
     else:
         g = open(gf, encoding='utf-8').read()
+        for x in check_research.guide_fails(root, g): fail(x)
         if 'TEMPLATE-CONTENT' in g: fail('%s.md still has the TEMPLATE-CONTENT line' % name)
         mb = re.search(r'^##\s+Builds on\s*$(.*?)(?=^##\s|\Z)', g, re.S | re.M)
         if not mb: fail('%s.md has no "## Builds on" section (which syllabus row, which earlier chapter)' % name)

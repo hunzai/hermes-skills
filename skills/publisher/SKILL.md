@@ -9,7 +9,7 @@ description: >
   pages and looking at them. Use when asked to "build the book PDF", "compile
   this book", "make a printable PDF", "print these questions", "worksheet" or
   "answer key PDF".
-version: 1.0.0
+version: 1.0.1
 author: hunzai
 license: MIT
 platforms: [linux, macos]
